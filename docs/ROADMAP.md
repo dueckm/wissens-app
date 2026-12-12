@@ -27,17 +27,26 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
   Hauptstädten zeigen alle («La Paz / Sucre»). Die Weltkarte lässt sich bis 32-fach zoomen, damit die
   Klick-Kreise der Karibik- und Pazifikinseln auf dem Handy getrennt antippbar sind. Eintippen ignoriert jetzt
   auch Apostrophe («NDjamena», «St Georges»).
+- **2026-12-12:** Hauptstädte aller Kontinente sind spielbar, jede Sammlung mit eigener Karte: Afrika (54),
+  Asien (48), Nordamerika mit Mittelamerika und Karibik (26), Südamerika (12), Ozeanien (16). Alle Länderkarten
+  (auch Europa) zeigen Seen ab 5000 km². Die Zoom-Knöpfe liegen jetzt unter der Karte neben dem Hinweis, weil
+  sie auf Welt- und Kontinentkarten sonst Länder verdeckten (z.B. Neuseeland, Zypern, Osttimor).
+  **Damit ruht die Geografie vorerst; als Nächstes kommen auf Wunsch des Benutzers die Naturwissenschaften.**
 
 ## Nächste Schritte (der Reihe nach)
 
 - [x] 0. Grundgerüst: Projekt, Git, `CLAUDE.md`, Startseite mit Sektoren
 - [x] 1. Erste Sammlung «Hauptstädte Europas»: Import-Skript aus Wikidata, Spielmodi Multiple Choice und Eintippen
 - [ ] 2. Fortschritt speichern (localStorage, Leitner-Boxen) und pro Sammlung anzeigen, wie viel man beherrscht
-- [x] 3. Kartenmodus: Europa, Schweizer Kantone, Weltkarte («Hauptstädte der Welt»)
+- [x] 3. Kartenmodus: Europa, Schweizer Kantone, Weltkarte («Hauptstädte der Welt»), alle Kontinente
 - [ ] 4. Mathematik: Kopfrechnen auf Zeit (generierte Aufgaben, Bestzeiten)
 - [ ] 5. Chemie: Periodensystem (Kartenmodus wiederverwenden)
 - [ ] 6. Physik und Elektrotechnik (Einheiten, Konstanten, Schaltzeichen, Farbcodes)
 - [ ] 7. PWA: aufs Handy installierbar, offline spielbar
+
+**Nächster Schritt (Wunsch des Benutzers, 2026-12-12):** Naturwissenschaften beginnen, also Schritt 5
+(Chemie, Periodensystem) oder 6 (Physik und Elektrotechnik); zu Beginn der Session fragen, welcher.
+Schritt 2 (Fortschritt) bleibt offen.
 - [ ] Optional: GitHub als Backup und GitHub Pages, damit die App online erreichbar ist
 
 ## Ideen für später
@@ -53,9 +62,9 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - Zeit und Bestzeit pro Kartenrunde (Speedrun «alle 49 Länder»)
 - Kantone: Kantonswappen (offene Lizenz prüfen), Bezirke oder Gemeinden eines Kantons
 - Eintippen bei «A / B»: nach richtiger Teilantwort auch die andere zeigen («Herisau / Trogen»)
-- Kontinent-Sammlungen (Afrika, Asien, Amerika, Ozeanien) mit der Weltkarte in kleinerem Ausschnitt
-  (neue Ansicht in `import-karten.ts`, neue Sammlung in `import-hauptstaedte.ts`)
-- Seen auch auf der Europakarte (Ladogasee, Genfersee, Bodensee …)
+- Kleinere Seen auf der Europakarte (Genfersee, Bodensee …); heute erst ab 5000 km²
+- Kartenmodus: Meldung bei Namen in der Mehrzahl stimmt nicht («Das ist Cookinseln», auch Niederlande,
+  Malediven, Vereinigte Staaten …). Lösung z.B. «Angeklickt: Cookinseln»
 - Weltkarte auf dem Handy im Hochformat ist nur ca. 150 px hoch: Hinweis «Handy quer halten» oder eine
   höhere Karte (z.B. ohne Arktis) prüfen
 
@@ -86,8 +95,9 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - Zoom ändert nur die `viewBox` des SVG (eigener Code in `src/maps/zoom.ts` und `useZoomPan.ts`, keine
   Bibliothek). Kreise und Stecknadel behalten auf dem Bildschirm ihre Grösse, Grenzlinien bleiben gleich dünn.
   Wer mehr als 5 Pixel zieht, verschiebt; das zählt nicht als Klick. Höchstens 8-fach, ausser die Karte
-  sagt etwas anderes (`MapData.maxZoom`, Weltkarte 32-fach). Die Zoom-Knöpfe liegen unten rechts, weil dort
-  auf der Europakarte nur graue Umgebung ist.
+  sagt etwas anderes (`MapData.maxZoom`, Weltkarte 32-fach, Nordamerika 16-fach). Die Zoom-Knöpfe liegen
+  unter der Karte rechts neben dem Hinweis bzw. der Legende (`footer` von `ClickableMap`). Früher lagen sie
+  unten rechts auf der Karte; auf Welt- und Kontinentkarten verdeckten sie dort Länder.
 - Kantone: ID = Kürzel aus dem ISO-3166-2-Code (`CH-ZH` → `ZH`). Name = deutsche Wikidata-Bezeichnung ohne
   «Kanton » davor. Hat ein Kanton laut Wikidata mehrere gleichrangige Hauptorte (Appenzell Ausserrhoden:
   Herisau, Trogen), gelten alle: Anzeige «Herisau / Trogen». Beim Eintippen zählt jeder einzeln. Keine
@@ -116,7 +126,14 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
   Kantonscodes überschneiden (FR = Frankreich / Freiburg). Die Schweiz von Natural Earth liegt grau unter den
   Kantonen, damit an der Grenze zwischen den beiden Quellen keine Lücken entstehen.
 - Kartenrahmen: Das Seitenverhältnis kommt aus den Kartendaten (CSS-Variable `--map-ratio`). Der Rahmen ist
-  höchstens so breit, dass die Karte in die Fensterhöhe passt.
+  höchstens so breit, dass die Karte samt Knopfzeile darunter in die Fensterhöhe passt.
+- Kontinente = Wikidata P30, nur «Land» oder «souveräner Staat», wie bei Europa. Russland, Türkei und
+  Kasachstan sind in Europa und Asien. Nordamerika schliesst Mittelamerika und die Karibik ein; Nord- und
+  Südamerika sind getrennt wie bei Wikidata. Ozeanien = die beiden Wikidata-Einträge «Ozeanien» Q55643 und
+  Q538 zusammen. Jedes Land muss einen Kontinent haben, sonst bricht `import-hauptstaedte.ts` ab.
+- Kontinentkarten: flächentreu azimutal mit Mittelpunkt im Kontinent (Hilfsfunktion `continentView` in
+  `import-karten.ts`), Russland auf der Asienkarte im Norden abgeschnitten, Südamerika im Hochformat und
+  700 px breit. Alle Länderkarten zeigen Seen von Natural Earth ab 5000 km².
 - Quellenangaben einer Karte: Liste `credits` in `src/maps/index.ts`, angezeigt mit `MapCredits`.
 - Erzeugte Datendateien importieren ihre Typen mit `.ts`-Endung, damit Skripte sie direkt laden können
   (z.B. prüft `import-karten.ts`, ob jedes Land der Sammlung eine Fläche hat).

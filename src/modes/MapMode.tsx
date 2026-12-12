@@ -126,8 +126,8 @@ export function MapMode(props: Props) {
         label={`Karte: ${label} ${question.prompt}`}
         view={view}
         onViewChange={onViewChange}
+        footer={<MapAttribution mapId={config.id} />}
       />
-      <MapAttribution mapId={config.id} />
     </div>
   )
 }
@@ -146,12 +146,14 @@ export function MapRoundOverview({ collection, answered }: { collection: Collect
         label="Karte mit den Ergebnissen der Runde"
         view={view}
         onViewChange={setView}
+        footer={
+          <p className="map-legend">
+            <span className="legend is-first">beim ersten Klick</span>
+            <span className="legend is-retry">mit weiteren Versuchen</span>
+            <span className="legend is-missed">nicht gefunden</span>
+          </p>
+        }
       />
-      <p className="map-legend">
-        <span className="legend is-first">beim ersten Klick</span>
-        <span className="legend is-retry">mit weiteren Versuchen</span>
-        <span className="legend is-missed">nicht gefunden</span>
-      </p>
     </div>
   )
 }

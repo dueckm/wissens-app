@@ -1,9 +1,9 @@
-// Import-Skript: erzeugt die Sammlungen «Hauptstädte Europas» und «Hauptstädte der Welt» aus Wikidata.
+// Import-Skript: erzeugt die Hauptstädte-Sammlungen der Kontinente und der ganzen Welt aus Wikidata.
 //
 // Ausführen:  npm run import:hauptstaedte
 //
 // Die Fakten (Ländernamen, Hauptstädte, ISO-Codes, Kontinente) kommen ausschliesslich aus Wikidata.
-// Hier im Skript stehen nur Regeln und bewusste Entscheidungen, keine Fakten. Beide Sammlungen entstehen
+// Hier im Skript stehen nur Regeln und bewusste Entscheidungen, keine Fakten. Alle Sammlungen entstehen
 // aus derselben Abfrage, damit für sie dieselben Regeln und derselbe Datenstand gelten.
 
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -21,7 +21,17 @@ import {
 import type { Binding } from './lib/wikidata.ts'
 
 const DATA_DIR = join(import.meta.dirname, '..', 'src', 'data', 'geografie')
-const EUROPE = 'Q46'
+
+// Kontinente (P30) nach Wikidata. Ozeanien steht dort unter zwei Einträgen, die beide «Ozeanien» heissen
+// (Q55643 und Q538, die Inselwelt); erst beide zusammen ergeben alle Länder Ozeaniens.
+const CONTINENTS: Record<string, { qids: string[]; label: string }> = {
+  europa: { qids: ['Q46'], label: 'Europa' },
+  afrika: { qids: ['Q15'], label: 'Afrika' },
+  asien: { qids: ['Q48'], label: 'Asien' },
+  nordamerika: { qids: ['Q49'], label: 'Nordamerika' },
+  suedamerika: { qids: ['Q18'], label: 'Südamerika' },
+  ozeanien: { qids: ['Q55643', 'Q538'], label: 'Ozeanien' },
+}
 
 // Alle Einträge mit ISO-3166-1-Alpha-2-Code (P297), die nicht aufgelöst sind (kein P576), mit ihren
 // Kontinenten (P30). ?isCountry sagt, ob der Eintrag ein «Land» (Q6256) oder ein «souveräner Staat»
@@ -78,7 +88,8 @@ interface CollectionConfig {
   id: string
   title: string
   mapId: string
-  includes: (country: Country) => boolean
+  /** Kontinent aus CONTINENTS; ohne Angabe alle Länder der Welt. */
+  continent?: string
 }
 
 const COLLECTIONS: CollectionConfig[] = [
@@ -88,7 +99,47 @@ const COLLECTIONS: CollectionConfig[] = [
     id: 'hauptstaedte-europa',
     title: 'Hauptstädte Europas',
     mapId: 'europa',
-    includes: (country) => country.continents.has(EUROPE),
+    continent: 'europa',
+  },
+  {
+    file: 'hauptstaedte-afrika.ts',
+    exportName: 'hauptstaedteAfrika',
+    id: 'hauptstaedte-afrika',
+    title: 'Hauptstädte Afrikas',
+    mapId: 'afrika',
+    continent: 'afrika',
+  },
+  {
+    file: 'hauptstaedte-asien.ts',
+    exportName: 'hauptstaedteAsien',
+    id: 'hauptstaedte-asien',
+    title: 'Hauptstädte Asiens',
+    mapId: 'asien',
+    continent: 'asien',
+  },
+  {
+    file: 'hauptstaedte-nordamerika.ts',
+    exportName: 'hauptstaedteNordamerika',
+    id: 'hauptstaedte-nordamerika',
+    title: 'Hauptstädte Nordamerikas',
+    mapId: 'nordamerika',
+    continent: 'nordamerika',
+  },
+  {
+    file: 'hauptstaedte-suedamerika.ts',
+    exportName: 'hauptstaedteSuedamerika',
+    id: 'hauptstaedte-suedamerika',
+    title: 'Hauptstädte Südamerikas',
+    mapId: 'suedamerika',
+    continent: 'suedamerika',
+  },
+  {
+    file: 'hauptstaedte-ozeanien.ts',
+    exportName: 'hauptstaedteOzeanien',
+    id: 'hauptstaedte-ozeanien',
+    title: 'Hauptstädte Ozeaniens',
+    mapId: 'ozeanien',
+    continent: 'ozeanien',
   },
   {
     file: 'hauptstaedte-welt.ts',
@@ -96,7 +147,6 @@ const COLLECTIONS: CollectionConfig[] = [
     id: 'hauptstaedte-welt',
     title: 'Hauptstädte der Welt',
     mapId: 'welt',
-    includes: () => true,
   },
 ]
 
@@ -229,6 +279,29 @@ async function applyPreferredNames(countries: Country[], errors: string[], log: 
   }
 }
 
+/** Die Kontinente (Schlüssel aus CONTINENTS), zu denen ein Land laut Wikidata gehört. */
+function continentsOf(country: Country): string[] {
+  return Object.entries(CONTINENTS)
+    .filter(([, continent]) => continent.qids.some((qid) => country.continents.has(qid)))
+    .map(([key]) => key)
+}
+
+function includes(config: CollectionConfig, country: Country): boolean {
+  return config.continent === undefined || continentsOf(country).includes(config.continent)
+}
+
+/** Jedes Land braucht einen Kontinent, sonst fehlte es in allen Kontinent-Sammlungen. */
+function checkContinents(countries: Country[], errors: string[], log: string[]): void {
+  for (const country of countries) {
+    const keys = continentsOf(country)
+    if (keys.length === 0) errors.push(`${country.name} (${country.qid}): kein Kontinent aus CONTINENTS`)
+    if (keys.length > 1) {
+      const labels = keys.map((key) => CONTINENTS[key].label).join(' und ')
+      log.push(`${country.iso}: ${country.name} gehört zu ${labels}, kommt in beide Sammlungen`)
+    }
+  }
+}
+
 /** Im Quiz darf kein Name und keine Hauptstadt doppelt vorkommen, sonst wäre eine Frage mehrdeutig. */
 function checkUnique(countries: Country[], errors: string[]): void {
   for (const field of ['name', 'capital'] as const) {
@@ -312,6 +385,7 @@ async function main(): Promise<void> {
   countries.sort((a, b) => a.name.localeCompare(b.name, 'de'))
   // Die Welt enthält alle Länder; ist sie eindeutig, sind es auch die Teilsammlungen.
   checkUnique(countries, errors)
+  checkContinents(countries, errors, log)
 
   console.log(`\nAusgeschlossen (weder «Land» noch «souveräner Staat»), ${excluded.length} Einträge:`)
   console.log(`  ${excluded.map((entry) => [...entry.isos].join('/')).sort().join(' ')}`)
@@ -324,7 +398,7 @@ async function main(): Promise<void> {
   await mkdir(DATA_DIR, { recursive: true })
   console.log('')
   for (const config of COLLECTIONS) {
-    const selected = countries.filter(config.includes)
+    const selected = countries.filter((country) => includes(config, country))
     await writeFile(join(DATA_DIR, config.file), render(config, selected), 'utf8')
     console.log(`${config.title}: ${selected.length} Länder → src/data/geografie/${config.file}`)
   }

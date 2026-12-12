@@ -572,8 +572,9 @@
 .map-frame {
   position: relative;
   width: 100%;
-  /* Höchstens so breit, dass die Karte in die Fensterhöhe passt (Platz für Frage und Kopf lassen). */
-  max-width: calc((100vh - 250px) * var(--map-ratio, 1.5));
+  /* Höchstens so breit, dass die Karte samt Zoom-Knöpfen darunter in die Fensterhöhe passt (Platz für Kopf,
+     Frage und Knopfzeile lassen). */
+  max-width: calc((100vh - 300px) * var(--map-ratio, 1.5));
   margin-inline: auto;
 }
 
@@ -599,12 +600,26 @@
   vector-effect: non-scaling-stroke;
 }
 
-.map-zoom {
-  /* Unten rechts liegt auf der Europakarte nur graue Umgebung (Kaspisches Meer, Iran). */
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
+.map-footer {
+  /* Unter der Karte: links Hinweis oder Legende, rechts die Zoom-Knöpfe (verdecken so nie ein Land). */
   display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.map-footer-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.map-footer-text p {
+  margin: 0;
+}
+
+.map-zoom {
+  display: flex;
+  flex-shrink: 0;
   gap: 4px;
 }
 

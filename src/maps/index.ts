@@ -13,11 +13,33 @@ interface MapEntry {
   load: () => Promise<MapData>
 }
 
+const NATURAL_EARTH: MapCredit[] = [{ label: 'Natural Earth', url: 'https://www.naturalearthdata.com/' }]
+
 /** Alle Karten der App. Neue Karte: in scripts/import-karten.ts erzeugen und hier eintragen. */
 const MAPS: Record<string, MapEntry> = {
   europa: {
-    credits: [{ label: 'Natural Earth', url: 'https://www.naturalearthdata.com/' }],
+    credits: NATURAL_EARTH,
     load: () => import('./europa').then((module) => module.europaMap),
+  },
+  afrika: {
+    credits: NATURAL_EARTH,
+    load: () => import('./afrika').then((module) => module.afrikaMap),
+  },
+  asien: {
+    credits: NATURAL_EARTH,
+    load: () => import('./asien').then((module) => module.asienMap),
+  },
+  nordamerika: {
+    credits: NATURAL_EARTH,
+    load: () => import('./nordamerika').then((module) => module.nordamerikaMap),
+  },
+  suedamerika: {
+    credits: NATURAL_EARTH,
+    load: () => import('./suedamerika').then((module) => module.suedamerikaMap),
+  },
+  ozeanien: {
+    credits: NATURAL_EARTH,
+    load: () => import('./ozeanien').then((module) => module.ozeanienMap),
   },
   schweiz: {
     credits: [
@@ -28,7 +50,7 @@ const MAPS: Record<string, MapEntry> = {
     load: () => import('./schweiz').then((module) => module.schweizMap),
   },
   welt: {
-    credits: [{ label: 'Natural Earth', url: 'https://www.naturalearthdata.com/' }],
+    credits: NATURAL_EARTH,
     load: () => import('./welt').then((module) => module.weltMap),
   },
 }

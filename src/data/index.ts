@@ -1,5 +1,10 @@
 import type { Collection, SectorId } from '../core/types'
+import { hauptstaedteAfrika } from './geografie/hauptstaedte-afrika'
+import { hauptstaedteAsien } from './geografie/hauptstaedte-asien'
 import { hauptstaedteEuropa } from './geografie/hauptstaedte-europa'
+import { hauptstaedteNordamerika } from './geografie/hauptstaedte-nordamerika'
+import { hauptstaedteOzeanien } from './geografie/hauptstaedte-ozeanien'
+import { hauptstaedteSuedamerika } from './geografie/hauptstaedte-suedamerika'
 import { hauptstaedteWelt } from './geografie/hauptstaedte-welt'
 import { kantone } from './geografie/kantone'
 
@@ -7,7 +12,16 @@ import { kantone } from './geografie/kantone'
  * Alle Sammlungen der App.
  * Neue Sammlung: Datei in src/data/<sektor>/ erzeugen (per Skript in scripts/) und hier eintragen.
  */
-export const COLLECTIONS: Collection[] = [hauptstaedteEuropa, hauptstaedteWelt, kantone]
+export const COLLECTIONS: Collection[] = [
+  hauptstaedteEuropa,
+  hauptstaedteAfrika,
+  hauptstaedteAsien,
+  hauptstaedteNordamerika,
+  hauptstaedteSuedamerika,
+  hauptstaedteOzeanien,
+  hauptstaedteWelt,
+  kantone,
+]
 
 export function getCollection(id: string): Collection | undefined {
   return COLLECTIONS.find((collection) => collection.id === id)

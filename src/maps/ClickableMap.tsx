@@ -1,4 +1,4 @@
-import type { CSSProperties, MouseEvent } from 'react'
+import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 import type { MapData } from './types'
 import { useZoomPan } from './useZoomPan'
 import type { ViewBox } from './zoom'
@@ -19,6 +19,8 @@ interface Props {
   /** Sichtbarer Ausschnitt (null = ganze Karte). Mit onViewChange lässt sich die Karte zoomen. */
   view?: ViewBox | null
   onViewChange?: (view: ViewBox | null) => void
+  /** Text unter der Karte, links neben den Zoom-Knöpfen (z.B. Hinweis und Quelle). */
+  footer?: ReactNode
 }
 
 /** Grösster Radius der Klick-Kreise für Kleinstaaten, in Kartenpixeln. */
@@ -28,7 +30,17 @@ const MARKER_SCREEN_RADIUS = 8
 const ZOOM_STEP = 1.6
 
 /** SVG-Karte, auf der jede Fläche (z.B. jedes Land) einzeln anklickbar ist; zoom- und verschiebbar. */
-export function ClickableMap({ map, clickable, states, pin, onSelect, label, view = null, onViewChange }: Props) {
+export function ClickableMap({
+  map,
+  clickable,
+  states,
+  pin,
+  onSelect,
+  label,
+  view = null,
+  onViewChange,
+  footer,
+}: Props) {
   const zoom = useZoomPan({ map, view, onViewChange })
   // Kreise und Stecknadel behalten auf dem Bildschirm ungefähr ihre Grösse, egal wie stark gezoomt ist.
   const markerRadius = Math.min(MARKER_RADIUS, MARKER_SCREEN_RADIUS / zoom.scale)
@@ -98,31 +110,49 @@ export function ClickableMap({ map, clickable, states, pin, onSelect, label, vie
           </g>
         )}
       </svg>
-      {zoom.enabled && (
-        <div className="map-zoom">
-          <button type="button" aria-label="Hineinzoomen" title="Hineinzoomen" onClick={() => zoom.zoomBy(ZOOM_STEP)}>
-            +
-          </button>
-          <button
-            type="button"
-            aria-label="Herauszoomen"
-            title="Herauszoomen"
-            onClick={() => zoom.zoomBy(1 / ZOOM_STEP)}
-            disabled={!zoomedIn}
-          >
-            −
-          </button>
-          <button
-            type="button"
-            aria-label="Ganze Karte zeigen"
-            title="Ganze Karte zeigen"
-            onClick={zoom.reset}
-            disabled={!zoomedIn}
-          >
-            ↺
-          </button>
+      {/* Die Zoom-Knöpfe liegen unter der Karte, nicht darauf: So verdecken sie auf keiner Karte ein Land. */}
+      {(zoom.enabled || footer) && (
+        <div className="map-footer">
+          <div className="map-footer-text">{footer}</div>
+          {zoom.enabled && (
+            <ZoomButtons
+              zoomIn={() => zoom.zoomBy(ZOOM_STEP)}
+              zoomOut={() => zoom.zoomBy(1 / ZOOM_STEP)}
+              reset={zoom.reset}
+              zoomedIn={zoomedIn}
+            />
+          )}
         </div>
       )}
+    </div>
+  )
+}
+
+interface ZoomButtonsProps {
+  zoomIn: () => void
+  zoomOut: () => void
+  reset: () => void
+  zoomedIn: boolean
+}
+
+function ZoomButtons({ zoomIn, zoomOut, reset, zoomedIn }: ZoomButtonsProps) {
+  return (
+    <div className="map-zoom">
+      <button type="button" aria-label="Hineinzoomen" title="Hineinzoomen" onClick={zoomIn}>
+        +
+      </button>
+      <button type="button" aria-label="Herauszoomen" title="Herauszoomen" onClick={zoomOut} disabled={!zoomedIn}>
+        −
+      </button>
+      <button
+        type="button"
+        aria-label="Ganze Karte zeigen"
+        title="Ganze Karte zeigen"
+        onClick={reset}
+        disabled={!zoomedIn}
+      >
+        ↺
+      </button>
     </div>
   )
 }

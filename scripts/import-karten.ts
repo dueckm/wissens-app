@@ -3,8 +3,9 @@
 // Ausführen:  npm run import:karten
 //
 // Jede Karte ist ein Ausschnitt mit passender Projektion und besteht aus Ebenen (von unten nach oben):
-// - europa:  Länder von Natural Earth (Public Domain), ID = ISO-Code
-// - welt:    Länder und grosse Seen von Natural Earth
+// - Kontinente (europa, afrika, asien, nordamerika, suedamerika, ozeanien) und welt: Länder von Natural Earth
+//   (Public Domain), ID = ISO-Code, darüber grosse Seen von Natural Earth. Länder, die nicht zur Sammlung
+//   gehören, sind in der App grau und nicht anklickbar.
 // - schweiz: Nachbarländer von Natural Earth (grau), Kantone von swisstopo (ID = Kürzel), Seen vom BAFU
 // Jede Fläche wird ein eigener SVG-Pfad.
 
@@ -12,7 +13,13 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { geoArea, geoAzimuthalEqualArea, geoContains, geoEqualEarth, geoPath, geoStream } from 'd3-geo'
 import type { GeoProjection } from 'd3-geo'
+import type { Collection } from '../src/core/types.ts'
+import { hauptstaedteAfrika } from '../src/data/geografie/hauptstaedte-afrika.ts'
+import { hauptstaedteAsien } from '../src/data/geografie/hauptstaedte-asien.ts'
 import { hauptstaedteEuropa } from '../src/data/geografie/hauptstaedte-europa.ts'
+import { hauptstaedteNordamerika } from '../src/data/geografie/hauptstaedte-nordamerika.ts'
+import { hauptstaedteOzeanien } from '../src/data/geografie/hauptstaedte-ozeanien.ts'
+import { hauptstaedteSuedamerika } from '../src/data/geografie/hauptstaedte-suedamerika.ts'
 import { hauptstaedteWelt } from '../src/data/geografie/hauptstaedte-welt.ts'
 import { kantone } from '../src/data/geografie/kantone.ts'
 import { USER_AGENT, reportErrors } from './lib/wikidata.ts'
@@ -25,8 +32,8 @@ const NE_URL = `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/$
 const NE_SOURCE = `Natural Earth 1:10m Admin 0 – Countries, Sicht Deutschland (POV DEU), ${NE_VERSION}, Public Domain`
 // Seen: In den Länderflächen von Natural Earth zählen Seen zum Land (ausser dem Kaspischen Meer).
 const NE_LAKES_URL = `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${NE_VERSION}/geojson/ne_10m_lakes.geojson`
-const WELT_SOURCE = `${NE_SOURCE}; Seen: Natural Earth 1:10m Lakes, ${NE_VERSION}, Public Domain`
-/** Seen ab dieser Fläche (km², berechnet) kommen auf die Weltkarte. */
+const COUNTRIES_AND_LAKES_SOURCE = `${NE_SOURCE}; Seen: Natural Earth 1:10m Lakes, ${NE_VERSION}, Public Domain`
+/** Seen ab dieser Fläche (km², berechnet) kommen auf die Länderkarten (Kontinente und Welt). */
 const MIN_WORLD_LAKE_KM2 = 5000
 
 // Schnittstelle der Geodaten des Bundes (geo.admin.ch). Liefert einzelne Objekte als GeoJSON.
@@ -107,7 +114,6 @@ interface Shape {
   water?: boolean
 }
 
-const EUROPA_BOUNDS: Bounds = [-25, 33, 55, 71.5]
 const SCHWEIZ_BOUNDS: Bounds = [5.7, 45.65, 10.75, 47.95]
 // Ganze Welt ohne Antarktis. Mittelpunkt 10° Ost, die Schnittkante liegt bei 170° West im Pazifik.
 const WELT_BOUNDS: Bounds = [-169.9, -57, 189.9, 84]
@@ -404,19 +410,86 @@ interface Sources {
   swissLakes: Feature[]
 }
 
-function buildViews({ countries, worldLakes, cantons, swissLakes }: Sources): MapView[] {
+interface ContinentOptions {
+  id: string
+  collection: Collection
+  /** Mittelpunkt der Projektion [Länge, Breite] */
+  center: [number, number]
+  /** Ausschnitt [West, Süd, Ost, Nord]; Osten darf über 180° hinausgehen (über die Datumsgrenze). */
+  bounds: Bounds
+  width?: number
+  maxZoom?: number
+}
+
+/**
+ * Länderkarte eines Kontinents: flächentreue Azimutalprojektion mit Mittelpunkt im Kontinent, Länder von
+ * Natural Earth und grosse Seen darüber.
+ */
+function continentView({ countries, worldLakes }: Sources, options: ContinentOptions): MapView {
+  const [lon, lat] = options.center
+  return {
+    id: options.id,
+    exportName: `${options.id}Map`,
+    width: options.width ?? 1000,
+    projection: geoAzimuthalEqualArea().rotate([-lon, -lat]),
+    bounds: options.bounds,
+    source: COUNTRIES_AND_LAKES_SOURCE,
+    requiredIds: options.collection.items.map((item) => item.id),
+    layers: [
+      { features: countries, idOf: countryId },
+      { features: worldLakes, idOf: (feature) => `see-${feature.properties.ne_id}`, water: true },
+    ],
+    maxZoom: options.maxZoom,
+  }
+}
+
+function buildViews(sources: Sources): MapView[] {
+  const { countries, worldLakes, cantons, swissLakes } = sources
   return [
-    {
+    // Europa: Mittelpunkt 10° Ost / 52° Nord, wie die EU-Projektion ETRS89-LAEA.
+    continentView(sources, {
       id: 'europa',
-      exportName: 'europaMap',
-      width: 1000,
-      // Flächentreue Azimutalprojektion mit Mittelpunkt 10° Ost / 52° Nord, wie die EU-Projektion ETRS89-LAEA.
-      projection: geoAzimuthalEqualArea().rotate([-10, -52]),
-      bounds: EUROPA_BOUNDS,
-      source: NE_SOURCE,
-      requiredIds: hauptstaedteEuropa.items.map((item) => item.id),
-      layers: [{ features: countries, idOf: countryId }],
-    },
+      collection: hauptstaedteEuropa,
+      center: [10, 52],
+      bounds: [-25, 33, 55, 71.5],
+    }),
+    continentView(sources, {
+      id: 'afrika',
+      collection: hauptstaedteAfrika,
+      center: [17, 2],
+      bounds: [-26, -36, 60, 38],
+    }),
+    // Russland ist zu gross und wird im Norden abgeschnitten, wie auf der Europakarte.
+    continentView(sources, {
+      id: 'asien',
+      collection: hauptstaedteAsien,
+      center: [90, 30],
+      bounds: [25, -12, 150, 62],
+    }),
+    // Mit Hawaii; die kanadische Arktis wird im Norden abgeschnitten. Die Kleinen Antillen liegen so nah
+    // beieinander, dass man auf dem Handy stärker zoomen muss, bis ihre Klick-Kreise getrennt sind.
+    continentView(sources, {
+      id: 'nordamerika',
+      collection: hauptstaedteNordamerika,
+      center: [-100, 40],
+      bounds: [-170, 5, -52, 72],
+      maxZoom: 16,
+    }),
+    // Hochformat; schmaler, damit die fein gezeichnete Küste Chiles die Datei nicht zu gross macht.
+    continentView(sources, {
+      id: 'suedamerika',
+      collection: hauptstaedteSuedamerika,
+      center: [-60, -20],
+      bounds: [-82, -56, -34, 13],
+      width: 700,
+    }),
+    // Über die Datumsgrenze hinweg bis zu den Cookinseln.
+    continentView(sources, {
+      id: 'ozeanien',
+      collection: hauptstaedteOzeanien,
+      center: [170, -18],
+      bounds: [110, -48, 205, 20],
+    }),
     {
       id: 'schweiz',
       exportName: 'schweizMap',
@@ -441,7 +514,7 @@ function buildViews({ countries, worldLakes, cantons, swissLakes }: Sources): Ma
       // Equal Earth: flächentreue Weltkarte, Mittelpunkt 10° Ost.
       projection: geoEqualEarth().rotate([-10, 0]),
       bounds: WELT_BOUNDS,
-      source: WELT_SOURCE,
+      source: COUNTRIES_AND_LAKES_SOURCE,
       requiredIds: hauptstaedteWelt.items.map((item) => item.id),
       layers: [
         { features: countries, idOf: countryId },
