@@ -13,6 +13,9 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
   Kleinstaaten). Bis zu 3 Versuche pro Land, Stecknadel an der Klickstelle, die Karte füllt sich während der
   Runde (grün / gelb / rot), Auswertung mit eingefärbter Karte. «Karte» ist bei Sammlungen mit Karte der
   voreingestellte Modus. Fragen: «Wo liegt dieses Land?» und «In welchem Land liegt diese Hauptstadt?».
+- **2026-12-12:** Karte zoom- und verschiebbar: Mausrad/Trackpad, Ziehen, zwei Finger auf dem Handy und
+  Knöpfe + / − / ↺ (ganze Karte). Der Zoom bleibt während der ganzen Runde erhalten. Auch die Auswertungskarte
+  lässt sich zoomen. Damit sind Kleinstaaten auf dem Handy antippbar.
 
 ## Nächste Schritte (der Reihe nach)
 
@@ -35,7 +38,6 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - Eintippen: gebräuchliche Nebenformen akzeptieren («Kyjiw» für Kiew, «Chișinău» für Kischinau, «Moldawien»).
   Die Wikidata-Aliasse taugen dafür nicht ungefiltert (enthalten z.B. «Stadtmauer» für San Marino).
 - Auswertung: «Nur die Fehler nochmals üben»
-- Kartenmodus auf dem Handy: Zoomen und Verschieben (Kleinstaaten sind auf schmalen Bildschirmen kaum antippbar)
 - Kartenmodus mit Hauptstadt-Punkten (Koordinaten aus Wikidata P625) statt ganzer Länder
 - Zeit und Bestzeit pro Kartenrunde (Speedrun «alle 49 Länder»)
 
@@ -63,6 +65,10 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - Seterra dient nur als Vorbild für das Spielprinzip (Land anklicken, mehrere Versuche, Karte füllt sich,
   Kreise für Kleinstaaten). Grafik, Farben und Gestaltung sind eigene; nichts von Seterra kopiert.
 - Kartenmodus: «richtig» in der Auswertung heisst «beim ersten Klick». Nach 3 Fehlklicks wird das Land gezeigt.
+- Zoom ändert nur die `viewBox` des SVG (eigener Code in `src/maps/zoom.ts` und `useZoomPan.ts`, keine
+  Bibliothek). Kreise und Stecknadel behalten auf dem Bildschirm ihre Grösse, Grenzlinien bleiben gleich dünn.
+  Wer mehr als 5 Pixel zieht, verschiebt; das zählt nicht als Klick. Höchstens 8-fach. Die Zoom-Knöpfe liegen
+  unten rechts, weil dort auf der Europakarte nur graue Umgebung ist.
 - Erzeugte Datendateien importieren ihre Typen mit `.ts`-Endung, damit Skripte sie direkt laden können
   (z.B. prüft `import-karten.ts`, ob jedes Land der Sammlung eine Fläche hat).
 - Typen: `QuestionType.label` ist jetzt die Frage über dem Wert (kein `{prompt}`-Platzhalter mehr, wegen

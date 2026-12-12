@@ -5,6 +5,7 @@ import type { Collection, CollectionMap } from '../core/types'
 import { ClickableMap } from '../maps/ClickableMap'
 import type { ShapeState } from '../maps/ClickableMap'
 import { loadMap, mapInfo } from '../maps'
+import type { ViewBox } from '../maps/zoom'
 
 /** Eine bereits beantwortete Frage der laufenden Runde. */
 export interface Answered {
@@ -23,6 +24,9 @@ interface Props {
   isLast: boolean
   /** Bisherige Antworten der Runde: Die Karte füllt sich damit. */
   answered: Answered[]
+  /** Zoom-Ausschnitt; liegt ausserhalb, damit er von Frage zu Frage erhalten bleibt. */
+  view: ViewBox | null
+  onViewChange: (view: ViewBox | null) => void
 }
 
 function requireMap(collection: Collection): CollectionMap {
@@ -36,7 +40,8 @@ function historyStates(answered: Answered[]): Map<string, ShapeState> {
 }
 
 /** Spielmodus Karte: das gesuchte Land anklicken, bis zu drei Versuche. */
-export function MapMode({ collection, question, label, result, onAnswer, onNext, isLast, answered }: Props) {
+export function MapMode(props: Props) {
+  const { collection, question, label, result, onAnswer, onNext, isLast, answered, view, onViewChange } = props
   const config = requireMap(collection)
   const map = use(loadMap(config.id))
   const [wrongIds, setWrongIds] = useState<string[]>([])
@@ -118,6 +123,8 @@ export function MapMode({ collection, question, label, result, onAnswer, onNext,
         pin={pin}
         onSelect={select}
         label={`Karte: ${label} ${question.prompt}`}
+        view={view}
+        onViewChange={onViewChange}
       />
       <MapAttribution mapId={config.id} />
     </div>
@@ -128,6 +135,7 @@ export function MapMode({ collection, question, label, result, onAnswer, onNext,
 export function MapRoundOverview({ collection, answered }: { collection: Collection; answered: Answered[] }) {
   const config = requireMap(collection)
   const map = use(loadMap(config.id))
+  const [view, setView] = useState<ViewBox | null>(null)
   return (
     <div className="map-overview">
       <ClickableMap
@@ -135,6 +143,8 @@ export function MapRoundOverview({ collection, answered }: { collection: Collect
         clickable={new Set(collection.items.map((item) => item.id))}
         states={historyStates(answered)}
         label="Karte mit den Ergebnissen der Runde"
+        view={view}
+        onViewChange={setView}
       />
       <p className="map-legend">
         <span className="legend is-first">beim ersten Klick</span>
@@ -149,7 +159,7 @@ function MapAttribution({ mapId }: { mapId: string }) {
   const info = mapInfo(mapId)
   return (
     <p className="map-attribution">
-      Karte:{' '}
+      Zoomen mit Mausrad, zwei Fingern oder + / −, verschieben durch Ziehen. Karte:{' '}
       <a href={info.url} target="_blank" rel="noreferrer">
         {info.attribution}
       </a>

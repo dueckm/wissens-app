@@ -2,6 +2,7 @@ import { Suspense, useCallback, useState } from 'react'
 import { buildRound, resolveQuestion } from '../core/quiz'
 import type { AnswerResult, Question, RoundSettings } from '../core/quiz'
 import type { Collection } from '../core/types'
+import type { ViewBox } from '../maps/zoom'
 import { MapMode, MapRoundOverview } from '../modes/MapMode'
 import { MultipleChoice } from '../modes/MultipleChoice'
 import { TypeIn } from '../modes/TypeIn'
@@ -20,6 +21,8 @@ export function QuizScreen({ collection, settings, onExit }: Props) {
   const [results, setResults] = useState<AnswerResult[]>([])
   const [index, setIndex] = useState(0)
   const next = useCallback(() => setIndex((i) => i + 1), [])
+  // Zoom der Karte: bleibt die ganze Runde gleich, damit man nicht bei jeder Frage neu zoomen muss.
+  const [mapView, setMapView] = useState<ViewBox | null>(null)
 
   function restart() {
     setQuestions(buildRound(collection, settings))
@@ -81,6 +84,8 @@ export function QuizScreen({ collection, settings, onExit }: Props) {
             onNext={next}
             isLast={isLast}
             answered={answered.slice(0, index)}
+            view={mapView}
+            onViewChange={setMapView}
           />
         </Suspense>
       </section>

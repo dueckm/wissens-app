@@ -567,3 +567,61 @@
 .legend.is-missed::before {
   background: color-mix(in srgb, var(--danger) 75%, var(--land-active));
 }
+
+/* ---------- Zoom ---------- */
+
+.map-frame {
+  position: relative;
+}
+
+.clickable-map.is-zoomable {
+  /* Der Browser soll Wischen und Pinch auf der Karte nicht selbst verwenden (Seite scrollen/zoomen). */
+  touch-action: none;
+}
+
+.map-shape,
+.map-marker {
+  /* Grenzlinien bleiben beim Zoomen gleich dünn. */
+  vector-effect: non-scaling-stroke;
+}
+
+.map-zoom {
+  /* Unten rechts liegt auf der Europakarte nur graue Umgebung (Kaspisches Meer, Iran). */
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 4px;
+}
+
+.map-zoom button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+  cursor: pointer;
+}
+
+.map-zoom button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.map-zoom button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 500px) {
+  .map-zoom button {
+    width: 30px;
+    height: 30px;
+    font-size: 1.05rem;
+  }
+}
