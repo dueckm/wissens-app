@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
 import type { MapData } from './types'
 import { useZoomPan } from './useZoomPan'
 import type { ViewBox } from './zoom'
@@ -56,7 +56,8 @@ export function ClickableMap({ map, clickable, states, pin, onSelect, label, vie
   const zoomedIn = zoom.zoom > 1.01
 
   return (
-    <div className="map-frame">
+    // Seitenverhältnis an CSS geben: So wird der Rahmen bei wenig Höhe schmaler statt seitlich aufgefüllt.
+    <div className="map-frame" style={{ '--map-ratio': map.width / map.height } as CSSProperties}>
       <svg
         ref={zoom.svgRef}
         className={svgClass}
@@ -66,14 +67,18 @@ export function ClickableMap({ map, clickable, states, pin, onSelect, label, vie
         onClick={handleClick}
         {...zoom.handlers}
       >
-        {map.shapes.map((shape) => (
-          <path
-            key={shape.id}
-            d={shape.d}
-            className={className('map-shape', shape.id)}
-            data-id={clickable.has(shape.id) ? shape.id : undefined}
-          />
-        ))}
+        {map.shapes.map((shape) =>
+          shape.water ? (
+            <path key={shape.id} d={shape.d} className="map-water" />
+          ) : (
+            <path
+              key={shape.id}
+              d={shape.d}
+              className={className('map-shape', shape.id)}
+              data-id={clickable.has(shape.id) ? shape.id : undefined}
+            />
+          ),
+        )}
         {map.shapes
           .filter((shape) => shape.marker && clickable.has(shape.id))
           .map((shape) => (

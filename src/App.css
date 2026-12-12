@@ -450,7 +450,6 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: calc(100vh - 250px);
   background: var(--sea);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -572,6 +571,10 @@
 
 .map-frame {
   position: relative;
+  width: 100%;
+  /* Höchstens so breit, dass die Karte in die Fensterhöhe passt (Platz für Frage und Kopf lassen). */
+  max-width: calc((100vh - 250px) * var(--map-ratio, 1.5));
+  margin-inline: auto;
 }
 
 .clickable-map.is-zoomable {
@@ -579,8 +582,19 @@
   touch-action: none;
 }
 
+.map-water {
+  fill: var(--sea);
+  stroke: var(--map-line);
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+  fill-rule: evenodd;
+  /* Klicks gehen zum Kanton darunter: Die Kantone reichen bis in die Seen. */
+  pointer-events: none;
+}
+
 .map-shape,
-.map-marker {
+.map-marker,
+.map-water {
   /* Grenzlinien bleiben beim Zoomen gleich dünn. */
   vector-effect: non-scaling-stroke;
 }

@@ -1,23 +1,41 @@
-// Import-Skript: erzeugt die anklickbaren Karten in src/maps/ aus Natural Earth.
+// Import-Skript: erzeugt die anklickbaren Karten in src/maps/.
 //
 // Ausführen:  npm run import:karten
 //
-// Grundlage ist die Weltkarte von Natural Earth (Public Domain). Jede Karte ist ein Ausschnitt davon
-// mit einer passenden Projektion. Jedes Land wird eine eigene SVG-Fläche mit dem ISO-Code als ID.
+// Jede Karte ist ein Ausschnitt mit passender Projektion und besteht aus Ebenen (von unten nach oben):
+// - europa:  Länder von Natural Earth (Public Domain), ID = ISO-Code
+// - schweiz: Nachbarländer von Natural Earth (grau), Kantone von swisstopo (ID = Kürzel), Seen vom BAFU
+// Jede Fläche wird ein eigener SVG-Pfad.
 
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { geoArea, geoAzimuthalEqualArea, geoContains, geoPath, geoStream } from 'd3-geo'
 import type { GeoProjection } from 'd3-geo'
 import { hauptstaedteEuropa } from '../src/data/geografie/hauptstaedte-europa.ts'
+import { kantone } from '../src/data/geografie/kantone.ts'
+import { USER_AGENT, reportErrors } from './lib/wikidata.ts'
 
 // Version fest angeben, damit jeder Lauf dieselben Daten liefert.
 const NE_VERSION = 'v5.1.2'
 // Variante «Sicht Deutschland» (POV DEU): Kosovo eigenes Land, Krim bei der Ukraine, Zypern ganze Insel.
 // Das entspricht der Schweizer Haltung und den Wikidata-Daten der Sammlungen (siehe ROADMAP).
 const NE_URL = `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${NE_VERSION}/geojson/ne_10m_admin_0_countries_deu.geojson`
-const SOURCE = `Natural Earth 1:10m Admin 0 – Countries, Sicht Deutschland (POV DEU), ${NE_VERSION}, Public Domain`
-const USER_AGENT = 'wissens-app-import/0.1 (Lern-App, Import-Skript)'
+const NE_SOURCE = `Natural Earth 1:10m Admin 0 – Countries, Sicht Deutschland (POV DEU), ${NE_VERSION}, Public Domain`
+
+// Schnittstelle der Geodaten des Bundes (geo.admin.ch). Liefert einzelne Objekte als GeoJSON.
+const GEO_ADMIN = 'https://api3.geo.admin.ch/rest/services/api/MapServer'
+const CANTON_LAYER = 'ch.swisstopo.swissboundaries3d-kanton-flaeche.fill'
+const LAKE_LAYER = 'ch.bafu.vec25-seen'
+/** Seen ab dieser Fläche (Feld seeflaeche_km2, ganzer See) kommen auf die Schweizer Karte. */
+const MIN_LAKE_KM2 = 10
+const SCHWEIZ_SOURCE =
+  'Kantone: swisstopo swissBOUNDARIES3D Kantonsgrenzen; Seen: BAFU Seen (VECTOR25, swisstopo); ' +
+  `Nachbarländer: ${NE_SOURCE}`
+/** Mittlerer Erdradius (km), um Flächen aus geoArea (Steradiant) in km² umzurechnen. */
+const EARTH_RADIUS_KM = 6371.0088
+/** So weit darf die berechnete Fläche eines Kantons von der Angabe von swisstopo abweichen. */
+const AREA_TOLERANCE = 0.01
+
 const MAPS_DIR = join(import.meta.dirname, '..', 'src', 'maps')
 
 /** Linien werden auf diese Genauigkeit (in Pixeln) vereinfacht. */
@@ -34,53 +52,130 @@ const POINT_CHECKS: { place: string; lonLat: [number, number]; iso: string }[] =
   { place: 'Kosovo (bei Pristina)', lonLat: [21.16, 42.66], iso: 'XK' },
 ]
 
+type Point = [number, number]
+/** Ausschnitt in Grad: West, Süd, Ost, Nord */
+type Bounds = [number, number, number, number]
+
+interface Feature {
+  type: 'Feature'
+  id?: string | number
+  properties: Record<string, string | number | null>
+  geometry: { type: string; coordinates: unknown }
+}
+
+/** Eine Ebene der Karte: Features und wie ihre Flächen heissen. */
+interface Layer {
+  features: Feature[]
+  idOf: (feature: Feature) => string
+  /** Seen: blau, nicht anklickbar */
+  water?: boolean
+  /** Jede Fläche dieser Ebene muss zu einem Item gehören (sonst wäre sie eine graue, tote Fläche). */
+  onlyItems?: boolean
+}
+
 interface MapView {
   id: string
   exportName: string
   /** Breite der Karte in Pixeln (die Höhe ergibt sich aus dem Ausschnitt). */
   width: number
   projection: GeoProjection
-  /** Ausschnitt in Grad: West, Süd, Ost, Nord */
-  bounds: [number, number, number, number]
+  bounds: Bounds
+  source: string
   /** Diese IDs müssen als Fläche vorkommen (Items der Sammlungen, die die Karte nutzen). */
   requiredIds: string[]
-}
-
-const VIEWS: MapView[] = [
-  {
-    id: 'europa',
-    exportName: 'europaMap',
-    width: 1000,
-    // Flächentreue Azimutalprojektion mit Mittelpunkt 10° Ost / 52° Nord, wie die EU-Projektion ETRS89-LAEA.
-    projection: geoAzimuthalEqualArea().rotate([-10, -52]),
-    bounds: [-25, 33, 55, 71.5],
-    requiredIds: hauptstaedteEuropa.items.map((item) => item.id),
-  },
-]
-
-type Point = [number, number]
-
-interface Feature {
-  type: 'Feature'
-  properties: Record<string, string | number | null>
-  geometry: { type: string; coordinates: unknown }
+  /** Von unten nach oben gezeichnet */
+  layers: Layer[]
 }
 
 interface Shape {
   id: string
   d: string
   marker?: Point
+  water?: boolean
+}
+
+const EUROPA_BOUNDS: Bounds = [-25, 33, 55, 71.5]
+const SCHWEIZ_BOUNDS: Bounds = [5.7, 45.65, 10.75, 47.95]
+
+async function getJson<T>(url: string): Promise<T> {
+  const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } })
+  if (!response.ok) throw new Error(`${url} antwortet mit ${response.status} ${response.statusText}`)
+  return (await response.json()) as T
 }
 
 async function fetchCountries(): Promise<Feature[]> {
-  const response = await fetch(NE_URL, { headers: { 'User-Agent': USER_AGENT } })
-  if (!response.ok) throw new Error(`Natural Earth antwortet mit ${response.status} ${response.statusText}`)
-  const json = (await response.json()) as { features: Feature[] }
+  const json = await getJson<{ features: Feature[] }>(NE_URL)
   return json.features
 }
 
+interface GeoAdminHit {
+  featureId: number
+  attributes: Record<string, string | number | null>
+}
+
+/** Alle Objekte einer geo.admin.ch-Ebene im Ausschnitt, ohne Geometrie (seitenweise). */
+async function listGeoAdmin(layer: string, bounds: Bounds): Promise<GeoAdminHit[]> {
+  const limit = 200
+  const hits: GeoAdminHit[] = []
+  for (let offset = 0; ; offset += limit) {
+    const params = new URLSearchParams({
+      geometryType: 'esriGeometryEnvelope',
+      geometry: bounds.join(','),
+      mapExtent: bounds.join(','),
+      imageDisplay: '1000,600,96',
+      tolerance: '0',
+      sr: '4326',
+      layers: `all:${layer}`,
+      returnGeometry: 'false',
+      limit: String(limit),
+      offset: String(offset),
+    })
+    const page = await getJson<{ results: GeoAdminHit[] }>(`${GEO_ADMIN}/identify?${params}`)
+    hits.push(...page.results)
+    if (page.results.length < limit) return hits
+  }
+}
+
+/** Ein Objekt einer geo.admin.ch-Ebene mit Geometrie in Länge/Breite. */
+async function fetchGeoAdmin(layer: string, featureId: number): Promise<Feature> {
+  const { feature } = await getJson<{ feature: Feature }>(
+    `${GEO_ADMIN}/${layer}/${featureId}?geometryFormat=geojson&sr=4326`,
+  )
+  return { type: 'Feature', id: featureId, properties: feature.properties, geometry: rewind(feature.geometry) }
+}
+
+/**
+ * d3 erwartet Aussenringe im Uhrzeigersinn, GeoJSON-Quellen liefern oft die Gegenrichtung. Ein falsch
+ * herum laufendes Polygon wäre für d3 «die ganze Erde ausser dem Polygon» (Fläche über 2π): umdrehen.
+ */
+function rewind(geometry: Feature['geometry']): Feature['geometry'] {
+  type Rings = Point[][]
+  const fix = (rings: Rings): Rings =>
+    geoArea({ type: 'Polygon', coordinates: rings }) > 2 * Math.PI ? rings.map((ring) => [...ring].reverse()) : rings
+  if (geometry.type === 'Polygon') return { type: 'Polygon', coordinates: fix(geometry.coordinates as Rings) }
+  if (geometry.type === 'MultiPolygon') {
+    return { type: 'MultiPolygon', coordinates: (geometry.coordinates as Rings[]).map(fix) }
+  }
+  throw new Error(`Unerwarteter Geometrietyp ${geometry.type}`)
+}
+
+async function fetchCantons(): Promise<Feature[]> {
+  const hits = await listGeoAdmin(CANTON_LAYER, SCHWEIZ_BOUNDS)
+  const features: Feature[] = []
+  for (const hit of hits) features.push(await fetchGeoAdmin(CANTON_LAYER, hit.featureId))
+  return features
+}
+
+async function fetchLakes(): Promise<Feature[]> {
+  const hits = await listGeoAdmin(LAKE_LAYER, SCHWEIZ_BOUNDS)
+  const large = hits.filter((hit) => Number(hit.attributes.seeflaeche_km2) >= MIN_LAKE_KM2)
+  const features: Feature[] = []
+  for (const hit of large) features.push(await fetchGeoAdmin(LAKE_LAYER, hit.featureId))
+  return features
+}
+
 /** ISO-Code als ID; Gebiete ohne ISO-Code (-99) bekommen ihren Natural-Earth-Code. */
-function idOf(feature: Feature): string {
+function countryId(feature: Feature): string {
   const iso = String(feature.properties.ISO_A2_EH)
   return iso !== '-99' ? iso : String(feature.properties.ADM0_A3)
 }
@@ -189,12 +284,12 @@ function prepareRings(rings: Point[][]): Point[][] {
   return result
 }
 
-function buildShapes(features: Feature[], view: MapView): Shape[] {
+function buildLayer(layer: Layer, view: MapView): Shape[] {
   const ringsById = new Map<string, Point[][]>()
-  for (const feature of features) {
+  for (const feature of layer.features) {
     const rings = projectRings(feature, view.projection)
     if (rings.length === 0) continue
-    const id = idOf(feature)
+    const id = layer.idOf(feature)
     // Mehrere Einträge mit derselben ID (z.B. Frankreich und die Clipperton-Insel) werden zusammengelegt.
     ringsById.set(id, [...(ringsById.get(id) ?? []), ...rings])
   }
@@ -204,6 +299,11 @@ function buildShapes(features: Feature[], view: MapView): Shape[] {
     const prepared = prepareRings(rings)
     if (prepared.length === 0) continue
     const shape: Shape = { id, d: toPath(prepared) }
+    if (layer.water) {
+      shape.water = true
+      shapes.push(shape)
+      continue
+    }
 
     const xs = prepared.flat().map(([x]) => x)
     const ys = prepared.flat().map(([, y]) => y)
@@ -223,7 +323,8 @@ function render(view: MapView, height: number, shapes: Shape[]): string {
   const today = new Date().toISOString().slice(0, 10)
   const lines = shapes.map((shape) => {
     const marker = shape.marker ? `, marker: [${shape.marker[0]}, ${shape.marker[1]}]` : ''
-    return `    { id: '${shape.id}'${marker}, d: '${shape.d}' },`
+    const water = shape.water ? ', water: true' : ''
+    return `    { id: '${shape.id}'${marker}${water}, d: '${shape.d}' },`
   })
   return `// Automatisch erzeugt von scripts/import-karten.ts am ${today}.
 // Nicht von Hand ändern: Skript anpassen und mit \`npm run import:karten\` neu erzeugen.
@@ -234,7 +335,7 @@ export const ${view.exportName}: MapData = {
   id: '${view.id}',
   width: ${view.width},
   height: ${height},
-  source: '${SOURCE}',
+  source: '${view.source}',
   shapes: [
 ${lines.join('\n')}
   ],
@@ -242,29 +343,92 @@ ${lines.join('\n')}
 `
 }
 
-function checkData(features: Feature[], errors: string[]): void {
+function checkCountries(features: Feature[], errors: string[]): void {
   for (const feature of features) {
     // d3 erwartet Aussenringe im Uhrzeigersinn; sonst wäre ein Land «die ganze Welt ausser dem Land».
-    if (geoArea(feature as never) > 2 * Math.PI) errors.push(`${idOf(feature)}: Ringe falsch herum orientiert`)
+    if (geoArea(feature as never) > 2 * Math.PI) errors.push(`${countryId(feature)}: Ringe falsch herum orientiert`)
   }
   for (const check of POINT_CHECKS) {
-    const hits = features.filter((f) => geoContains(f as never, check.lonLat)).map(idOf)
+    const hits = features.filter((f) => geoContains(f as never, check.lonLat)).map(countryId)
     if (hits.length !== 1 || hits[0] !== check.iso) {
       errors.push(`${check.place} sollte in ${check.iso} liegen, liegt aber in: ${hits.join(', ') || 'keinem Land'}`)
     }
   }
 }
 
+/** Kantonskürzel eindeutig, und die Fläche stimmt mit der Angabe von swisstopo (Hektaren) überein. */
+function checkCantons(features: Feature[], errors: string[]): void {
+  const seen = new Set<string>()
+  for (const feature of features) {
+    const code = String(feature.properties.ak)
+    if (seen.has(code)) errors.push(`Kanton ${code} kommt bei swisstopo mehrfach vor`)
+    seen.add(code)
+    const computed = geoArea(feature as never) * EARTH_RADIUS_KM ** 2
+    const official = Number(feature.properties.flaeche) / 100
+    if (!(Math.abs(computed / official - 1) <= AREA_TOLERANCE)) {
+      errors.push(`Kanton ${code}: berechnete Fläche ${computed.toFixed(1)} km² statt ${official.toFixed(1)} km²`)
+    }
+  }
+}
+
+function buildViews(countries: Feature[], cantons: Feature[], lakes: Feature[]): MapView[] {
+  return [
+    {
+      id: 'europa',
+      exportName: 'europaMap',
+      width: 1000,
+      // Flächentreue Azimutalprojektion mit Mittelpunkt 10° Ost / 52° Nord, wie die EU-Projektion ETRS89-LAEA.
+      projection: geoAzimuthalEqualArea().rotate([-10, -52]),
+      bounds: EUROPA_BOUNDS,
+      source: NE_SOURCE,
+      requiredIds: hauptstaedteEuropa.items.map((item) => item.id),
+      layers: [{ features: countries, idOf: countryId }],
+    },
+    {
+      id: 'schweiz',
+      exportName: 'schweizMap',
+      width: 1000,
+      // Gleiche Projektion, Mittelpunkt in der Schweiz.
+      projection: geoAzimuthalEqualArea().rotate([-8.2, -46.8]),
+      bounds: SCHWEIZ_BOUNDS,
+      source: SCHWEIZ_SOURCE,
+      requiredIds: kantone.items.map((item) => item.id),
+      layers: [
+        // Präfix «land-», weil Länder- und Kantonscodes sich überschneiden (FR = Frankreich / Freiburg).
+        // Die Schweiz selbst liegt grau unter den Kantonen, damit an der Grenze keine Lücken entstehen.
+        { features: countries, idOf: (feature) => `land-${countryId(feature)}` },
+        { features: cantons, idOf: (feature) => String(feature.properties.ak), onlyItems: true },
+        { features: lakes, idOf: (feature) => `see-${feature.id}`, water: true },
+      ],
+    },
+  ]
+}
+
 async function main(): Promise<void> {
   console.log(`Lade Natural Earth ${NE_VERSION} …`)
-  const features = await fetchCountries()
+  const countries = await fetchCountries()
+  console.log('Lade Kantonsgrenzen (swisstopo) …')
+  const cantons = await fetchCantons()
+  console.log(`Lade Seen ab ${MIN_LAKE_KM2} km² (BAFU) …`)
+  const lakes = await fetchLakes()
   const errors: string[] = []
-  checkData(features, errors)
+  checkCountries(countries, errors)
+  checkCantons(cantons, errors)
 
   const outputs: { file: string; content: string; summary: string }[] = []
-  for (const view of VIEWS) {
+  for (const view of buildViews(countries, cantons, lakes)) {
     const height = fitView(view)
-    const shapes = buildShapes(features, view)
+    const required = new Set(view.requiredIds)
+    const shapes: Shape[] = []
+    for (const layer of view.layers) {
+      const layerShapes = buildLayer(layer, view)
+      if (layer.onlyItems) {
+        for (const shape of layerShapes) {
+          if (!required.has(shape.id)) errors.push(`Karte ${view.id}: Fläche ${shape.id} gehört zu keinem Item`)
+        }
+      }
+      shapes.push(...layerShapes)
+    }
     const ids = new Set(shapes.map((shape) => shape.id))
     for (const id of view.requiredIds) {
       if (!ids.has(id)) errors.push(`Karte ${view.id}: keine Fläche für ${id}`)
@@ -280,12 +444,7 @@ async function main(): Promise<void> {
     })
   }
 
-  if (errors.length > 0) {
-    console.error('\nFEHLER, es wurde nichts geschrieben:')
-    for (const error of errors) console.error(`  ${error}`)
-    process.exitCode = 1
-    return
-  }
+  if (!reportErrors(errors)) return
   for (const output of outputs) {
     await writeFile(output.file, output.content, 'utf8')
     console.log(`  ${output.summary}`)

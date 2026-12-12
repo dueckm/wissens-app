@@ -7,10 +7,9 @@
 
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { fetchBindings, groupBy, literal, qidOf, queryLink, reportErrors, swiss } from './lib/wikidata.ts'
+import type { Binding } from './lib/wikidata.ts'
 
-const ENDPOINT = 'https://query.wikidata.org/sparql'
-// Wikidata verlangt einen aussagekräftigen User-Agent. Bewusst ohne persönliche Daten.
-const USER_AGENT = 'wissens-app-import/0.1 (Lern-App, Import-Skript)'
 const OUTPUT = join(import.meta.dirname, '..', 'src', 'data', 'geografie', 'hauptstaedte-europa.ts')
 
 // Alle Einträge mit Kontinent Europa (P30 = Q46) und ISO-3166-1-Alpha-2-Code (P297), die nicht
@@ -45,10 +44,6 @@ const PREFERRED_ITEM: Record<string, { qid: string; reason: string }> = {
   },
 }
 
-interface Binding {
-  [variable: string]: { value: string } | undefined
-}
-
 interface Entry {
   qid: string
   isos: Set<string>
@@ -63,41 +58,6 @@ interface Country {
   iso: string
   name: string
   capital: string
-}
-
-function groupBy<T>(list: T[], key: (entry: T) => string): Map<string, T[]> {
-  const groups = new Map<string, T[]>()
-  for (const entry of list) {
-    const k = key(entry)
-    groups.set(k, [...(groups.get(k) ?? []), entry])
-  }
-  return groups
-}
-
-function qidOf(uri: string): string {
-  return uri.slice(uri.lastIndexOf('/') + 1)
-}
-
-/** Schweizer Schreibweise: ss statt ß. */
-function swiss(text: string): string {
-  return text.replaceAll('ß', 'ss')
-}
-
-/** Text als TypeScript-String in einfachen Anführungszeichen. */
-function literal(text: string): string {
-  return `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
-}
-
-async function fetchBindings(): Promise<Binding[]> {
-  const url = `${ENDPOINT}?query=${encodeURIComponent(QUERY)}`
-  const response = await fetch(url, {
-    headers: { Accept: 'application/sparql-results+json', 'User-Agent': USER_AGENT },
-  })
-  if (!response.ok) {
-    throw new Error(`Wikidata antwortet mit ${response.status} ${response.statusText}`)
-  }
-  const json = (await response.json()) as { results: { bindings: Binding[] } }
-  return json.results.bindings
 }
 
 /** Fasst die Zeilen pro Wikidata-Eintrag zusammen (mehrere Hauptstädte ergeben mehrere Zeilen). */
@@ -190,7 +150,7 @@ function checkUnique(countries: Country[], errors: string[]): void {
 
 function render(countries: Country[]): string {
   const today = new Date().toISOString().slice(0, 10)
-  const source = `https://query.wikidata.org/#${encodeURIComponent(QUERY)}`
+  const source = queryLink(QUERY)
   const items = countries
     .map(
       (c) =>
@@ -243,7 +203,7 @@ ${items}
 
 async function main(): Promise<void> {
   console.log('Frage Wikidata ab …')
-  const entries = groupByItem(await fetchBindings())
+  const entries = groupByItem(await fetchBindings(QUERY))
 
   const excluded = entries.filter((entry) => !entry.isCountry)
   const errors: string[] = []
@@ -269,12 +229,7 @@ async function main(): Promise<void> {
     console.log('\nEntscheidungen:')
     for (const line of log) console.log(`  ${line}`)
   }
-  if (errors.length > 0) {
-    console.error('\nFEHLER, es wurde nichts geschrieben:')
-    for (const error of errors) console.error(`  ${error}`)
-    process.exitCode = 1
-    return
-  }
+  if (!reportErrors(errors)) return
 
   await mkdir(dirname(OUTPUT), { recursive: true })
   await writeFile(OUTPUT, render(countries), 'utf8')

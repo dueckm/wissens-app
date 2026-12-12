@@ -4,7 +4,7 @@ import { questionChoices } from '../core/quiz'
 import type { RoundSettings } from '../core/quiz'
 import { SECTORS } from '../core/sectors'
 import type { Collection, ModeId } from '../core/types'
-import { mapInfo } from '../maps'
+import { MapCredits } from '../maps/MapCredits'
 import { modesFor } from '../modes'
 import { paths } from '../router'
 import { QuizScreen } from './QuizScreen'
@@ -25,7 +25,6 @@ export function CollectionScreen({ collection }: { collection: Collection }) {
   const sector = SECTORS.find((s) => s.id === collection.sector)
   const lengths = total > SHORT_ROUND ? [SHORT_ROUND, total] : [total]
   const directions = questionChoices(collection, settings.mode)
-  const map = collection.map ? mapInfo(collection.map.id) : null
 
   function changeMode(mode: ModeId) {
     const choices = questionChoices(collection, mode)
@@ -58,13 +57,10 @@ export function CollectionScreen({ collection }: { collection: Collection }) {
           <a href={collection.source} target="_blank" rel="noreferrer">
             {new URL(collection.source).hostname}
           </a>
-          {map && (
+          {collection.map && (
             <>
               {' '}
-              · Karte:{' '}
-              <a href={map.url} target="_blank" rel="noreferrer">
-                {map.attribution}
-              </a>
+              · Karte: <MapCredits mapId={collection.map.id} />
             </>
           )}
         </p>

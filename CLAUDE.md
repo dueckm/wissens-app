@@ -42,7 +42,7 @@ Einträgen mit Eigenschaften wird in verschiedenen **Spielmodi** abgefragt.
   `src/router.ts`: Hash-Routing
 - `src/maps/`: anklickbare SVG-Grafiken (`ClickableMap.tsx`, Daten per Skript erzeugt, Liste in `index.ts`). Das sind
   nicht nur Landkarten, sondern auch Periodensystem, Farbcodes usw.
-- `scripts/`: Import-Skripte, die Sammlungen aus offenen Quellen erzeugen
+- `scripts/`: Import-Skripte, die Sammlungen und Karten aus offenen Quellen erzeugen (gemeinsame Wikidata-Hilfen in `scripts/lib/`)
 
 Die Typen in `src/core/types.ts` sind ein erster Entwurf. Die erste Feature-Session darf sie anpassen,
 danach nur noch bewusst und mit Plan ändern, weil alle Sammlungen darauf aufbauen.
@@ -71,5 +71,6 @@ danach nur noch bewusst und mit Plan ändern, weil alle Sammlungen darauf aufbau
 
 - Wikidata Query Service: Länder, Hauptstädte, Elemente. https://query.wikidata.org/ (CC0)
 - Natural Earth: Weltkarte, Länder 1:10 Mio., Sicht Deutschland (POV DEU) v5.1.2. https://www.naturalearthdata.com/ (Public Domain). Import: `scripts/import-karten.ts`
-- swisstopo swissBOUNDARIES3D: Kantonsgrenzen. https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d (offene Daten, Quelle angeben)
+- swisstopo swissBOUNDARIES3D Kantonsgrenzen (Ebene `ch.swisstopo.swissboundaries3d-kanton-flaeche.fill`, über https://api3.geo.admin.ch). https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d (offene Daten, Quelle angeben). Import: `scripts/import-karten.ts`
+- BAFU Seen (Auszug VECTOR25 von swisstopo, Ebene `ch.bafu.vec25-seen`, über https://api3.geo.admin.ch): Seen auf der Schweizer Karte (kostenlos, Quelle angeben)
 - flag-icons: Flaggen als SVG. https://github.com/lipis/flag-icons (MIT)

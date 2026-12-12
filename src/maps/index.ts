@@ -1,9 +1,14 @@
 import type { MapData } from './types'
 
-interface MapEntry {
-  /** Kurze Quellenangabe für die Anzeige. */
-  attribution: string
+/** Eine Quelle der Kartendaten, für die Anzeige als Link. */
+export interface MapCredit {
+  label: string
   url: string
+}
+
+interface MapEntry {
+  /** Quellenangaben für die Anzeige (Daten von swisstopo und BAFU verlangen die Nennung). */
+  credits: MapCredit[]
   /** Lädt die Kartendaten erst bei Bedarf (eigene Datei im Build, die Startseite bleibt schnell). */
   load: () => Promise<MapData>
 }
@@ -11,9 +16,16 @@ interface MapEntry {
 /** Alle Karten der App. Neue Karte: in scripts/import-karten.ts erzeugen und hier eintragen. */
 const MAPS: Record<string, MapEntry> = {
   europa: {
-    attribution: 'Natural Earth',
-    url: 'https://www.naturalearthdata.com/',
+    credits: [{ label: 'Natural Earth', url: 'https://www.naturalearthdata.com/' }],
     load: () => import('./europa').then((module) => module.europaMap),
+  },
+  schweiz: {
+    credits: [
+      { label: 'swisstopo', url: 'https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d' },
+      { label: 'BAFU', url: 'https://www.bafu.admin.ch/' },
+      { label: 'Natural Earth', url: 'https://www.naturalearthdata.com/' },
+    ],
+    load: () => import('./schweiz').then((module) => module.schweizMap),
   },
 }
 

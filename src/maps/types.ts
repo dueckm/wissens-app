@@ -8,6 +8,8 @@ export interface MapShape {
   d: string
   /** Mittelpunkt eines zusätzlichen Klick-Kreises, nur bei sehr kleinen Flächen (z.B. Monaco). */
   marker?: [number, number]
+  /** See: wird blau gezeichnet, ist nicht anklickbar und lässt Klicks zur Fläche darunter durch. */
+  water?: boolean
 }
 
 export interface MapData {

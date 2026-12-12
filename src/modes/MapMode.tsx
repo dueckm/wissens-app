@@ -4,7 +4,8 @@ import type { AnswerResult, Question } from '../core/quiz'
 import type { Collection, CollectionMap } from '../core/types'
 import { ClickableMap } from '../maps/ClickableMap'
 import type { ShapeState } from '../maps/ClickableMap'
-import { loadMap, mapInfo } from '../maps'
+import { loadMap } from '../maps'
+import { MapCredits } from '../maps/MapCredits'
 import type { ViewBox } from '../maps/zoom'
 
 /** Eine bereits beantwortete Frage der laufenden Runde. */
@@ -156,13 +157,9 @@ export function MapRoundOverview({ collection, answered }: { collection: Collect
 }
 
 function MapAttribution({ mapId }: { mapId: string }) {
-  const info = mapInfo(mapId)
   return (
     <p className="map-attribution">
-      Zoomen mit Mausrad, zwei Fingern oder + / −, verschieben durch Ziehen. Karte:{' '}
-      <a href={info.url} target="_blank" rel="noreferrer">
-        {info.attribution}
-      </a>
+      Zoomen mit Mausrad, zwei Fingern oder + / −, verschieben durch Ziehen. Karte: <MapCredits mapId={mapId} />
     </p>
   )
 }

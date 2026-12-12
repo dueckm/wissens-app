@@ -16,13 +16,18 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - **2026-12-12:** Karte zoom- und verschiebbar: Mausrad/Trackpad, Ziehen, zwei Finger auf dem Handy und
   Knöpfe + / − / ↺ (ganze Karte). Der Zoom bleibt während der ganzen Runde erhalten. Auch die Auswertungskarte
   lässt sich zoomen. Damit sind Kleinstaaten auf dem Handy antippbar.
+- **2026-12-12:** «Schweizer Kantone» ist spielbar (26 Kantone aus Wikidata) in allen drei Modi. Fragen:
+  Kanton ↔ Hauptort, Kürzel ↔ Kanton und auf der Karte Kanton, Hauptort oder Kürzel. Die Schweizer Karte
+  zeigt die Kantone (swisstopo), die Seen ab 10 km² (BAFU) und die Nachbarländer (Natural Earth).
+  Eintippen akzeptiert jetzt auch fehlende Punkte («St Gallen»). Die Karte füllt auf breiten Bildschirmen
+  den Platz ohne seitliche Ränder.
 
 ## Nächste Schritte (der Reihe nach)
 
 - [x] 0. Grundgerüst: Projekt, Git, `CLAUDE.md`, Startseite mit Sektoren
 - [x] 1. Erste Sammlung «Hauptstädte Europas»: Import-Skript aus Wikidata, Spielmodi Multiple Choice und Eintippen
 - [ ] 2. Fortschritt speichern (localStorage, Leitner-Boxen) und pro Sammlung anzeigen, wie viel man beherrscht
-- [ ] 3. Kartenmodus: ~~Europa~~ (erledigt), Schweizer Kantone (swisstopo), Weltkarte (gleiches Skript, anderer Ausschnitt)
+- [ ] 3. Kartenmodus: ~~Europa~~ (erledigt), ~~Schweizer Kantone~~ (erledigt), Weltkarte (gleiches Skript, anderer Ausschnitt)
 - [ ] 4. Mathematik: Kopfrechnen auf Zeit (generierte Aufgaben, Bestzeiten)
 - [ ] 5. Chemie: Periodensystem (Kartenmodus wiederverwenden)
 - [ ] 6. Physik und Elektrotechnik (Einheiten, Konstanten, Schaltzeichen, Farbcodes)
@@ -40,6 +45,8 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - Auswertung: «Nur die Fehler nochmals üben»
 - Kartenmodus mit Hauptstadt-Punkten (Koordinaten aus Wikidata P625) statt ganzer Länder
 - Zeit und Bestzeit pro Kartenrunde (Speedrun «alle 49 Länder»)
+- Kantone: Kantonswappen (offene Lizenz prüfen), Bezirke oder Gemeinden eines Kantons
+- Eintippen bei «A / B»: nach richtiger Teilantwort auch die andere zeigen («Herisau / Trogen»)
 
 ## Entscheidungen
 
@@ -69,6 +76,22 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
   Bibliothek). Kreise und Stecknadel behalten auf dem Bildschirm ihre Grösse, Grenzlinien bleiben gleich dünn.
   Wer mehr als 5 Pixel zieht, verschiebt; das zählt nicht als Klick. Höchstens 8-fach. Die Zoom-Knöpfe liegen
   unten rechts, weil dort auf der Europakarte nur graue Umgebung ist.
+- Kantone: ID = Kürzel aus dem ISO-3166-2-Code (`CH-ZH` → `ZH`). Name = deutsche Wikidata-Bezeichnung ohne
+  «Kanton » davor. Hat ein Kanton laut Wikidata mehrere gleichrangige Hauptorte (Appenzell Ausserrhoden:
+  Herisau, Trogen), gelten alle: Anzeige «Herisau / Trogen». Beim Eintippen zählt jeder einzeln. Keine
+  Wahl von Hand.
+- Eintippen: Eine Lösung «A / B» akzeptiert A oder B allein; Punkte zählen nicht.
+- Schweizer Karte: Kantonsgrenzen von swisstopo (swissBOUNDARIES3D, Datenstand 01.01.2026) und Seen vom
+  BAFU, beides über die Schnittstelle api3.geo.admin.ch als GeoJSON. Das Skript dreht falsch herum laufende
+  Ringe um und prüft jede Kantonsfläche auf ±1 % gegen die Angabe von swisstopo. Die Kantone von swisstopo und
+  von Wikidata müssen genau übereinstimmen.
+  Seen ab 10 km² (ganzer See, auch der ausländische Teil) liegen blau obenauf und lassen Klicks zum Kanton
+  darunter durch. Nachbarländer aus Natural Earth haben IDs mit Präfix `land-`, weil sich Länder- und
+  Kantonscodes überschneiden (FR = Frankreich / Freiburg). Die Schweiz von Natural Earth liegt grau unter den
+  Kantonen, damit an der Grenze zwischen den beiden Quellen keine Lücken entstehen.
+- Kartenrahmen: Das Seitenverhältnis kommt aus den Kartendaten (CSS-Variable `--map-ratio`). Der Rahmen ist
+  höchstens so breit, dass die Karte in die Fensterhöhe passt.
+- Quellenangaben einer Karte: Liste `credits` in `src/maps/index.ts`, angezeigt mit `MapCredits`.
 - Erzeugte Datendateien importieren ihre Typen mit `.ts`-Endung, damit Skripte sie direkt laden können
   (z.B. prüft `import-karten.ts`, ob jedes Land der Sammlung eine Fläche hat).
 - Typen: `QuestionType.label` ist jetzt die Frage über dem Wert (kein `{prompt}`-Platzhalter mehr, wegen
