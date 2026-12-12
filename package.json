@@ -8,17 +8,20 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "import:hauptstaedte-europa": "node scripts/import-hauptstaedte-europa.ts"
+    "import:hauptstaedte-europa": "node scripts/import-hauptstaedte-europa.ts",
+    "import:karten": "node scripts/import-karten.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "d3-geo": "^3.1.2",
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"

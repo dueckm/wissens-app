@@ -8,6 +8,11 @@
   --on-accent: #ffffff;
   --success: #1d8a4e;
   --danger: #c93a3a;
+  --retry: #d9941a;
+  --sea: #d3e3f2;
+  --land: #e4e0d6;
+  --land-active: #fbfaf6;
+  --map-line: #8c96a3;
 
   color-scheme: light dark;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -27,6 +32,11 @@
     --on-accent: #0e1420;
     --success: #4cc38a;
     --danger: #f07171;
+    --retry: #f0b44a;
+    --sea: #142636;
+    --land: #2b3037;
+    --land-active: #59626e;
+    --map-line: #141619;
   }
 }
 

@@ -396,3 +396,174 @@
   gap: 10px;
   margin-top: 8px;
 }
+
+/* ---------- Kartenmodus ---------- */
+
+.quiz.is-map,
+.summary.is-map {
+  max-width: none;
+}
+
+.map-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.map-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 16px;
+}
+
+.map-question {
+  display: flex;
+  flex-direction: column;
+}
+
+.map-prompt {
+  font-size: 1.4rem;
+  letter-spacing: -0.01em;
+}
+
+.map-status {
+  flex: 1;
+  min-width: 200px;
+  font-weight: 600;
+}
+
+.map-status.is-correct {
+  color: var(--success);
+}
+
+.map-status.is-retry {
+  color: var(--retry);
+}
+
+.map-status.is-wrong {
+  color: var(--danger);
+}
+
+.clickable-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 250px);
+  background: var(--sea);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.map-shape {
+  fill: var(--land);
+  stroke: var(--map-line);
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+  fill-rule: evenodd;
+}
+
+.map-shape.is-clickable,
+.map-marker {
+  fill: var(--land-active);
+}
+
+.map-marker {
+  stroke: var(--map-line);
+  stroke-width: 1;
+}
+
+.is-interactive .is-clickable,
+.is-interactive .map-marker {
+  cursor: pointer;
+}
+
+.is-interactive .map-shape.is-clickable:not(.has-state):hover,
+.is-interactive .map-marker:not(.has-state):hover {
+  fill: color-mix(in srgb, var(--accent) 35%, var(--land-active));
+}
+
+.clickable-map .is-first {
+  fill: color-mix(in srgb, var(--success) 75%, var(--land-active));
+}
+
+.clickable-map .is-retry {
+  fill: color-mix(in srgb, var(--retry) 80%, var(--land-active));
+}
+
+.clickable-map .is-missed {
+  fill: color-mix(in srgb, var(--danger) 75%, var(--land-active));
+}
+
+.clickable-map .is-wrong {
+  fill: var(--danger);
+  animation: map-flash 0.6s ease-in-out 2;
+}
+
+.clickable-map .is-reveal {
+  fill: var(--accent);
+  animation: map-flash 0.9s ease-in-out infinite;
+}
+
+@keyframes map-flash {
+  50% {
+    fill-opacity: 0.35;
+  }
+}
+
+.map-pin {
+  pointer-events: none;
+}
+
+.map-pin path {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+
+.map-pin circle {
+  fill: var(--surface);
+}
+
+.map-attribution,
+.map-legend {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.map-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.legend::before {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 6px;
+  vertical-align: -0.05em;
+  content: '';
+  border-radius: 3px;
+}
+
+.legend.is-first::before {
+  background: color-mix(in srgb, var(--success) 75%, var(--land-active));
+}
+
+.legend.is-retry::before {
+  background: color-mix(in srgb, var(--retry) 80%, var(--land-active));
+}
+
+.legend.is-missed::before {
+  background: color-mix(in srgb, var(--danger) 75%, var(--land-active));
+}

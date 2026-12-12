@@ -1,14 +1,14 @@
 // Quiz-Logik für alle Sammlungen: eine Runde zusammenstellen und Antwortvorschläge erzeugen.
 // Reine Funktionen ohne React, damit jeder Spielmodus sie nutzen kann.
 
-import type { Collection, Item, ModeId, QuestionType } from './types'
+import type { Collection, Item, ModeId } from './types'
 
 /** Eine Frage innerhalb einer Runde. */
 export interface Question {
   item: Item
   /** Was gezeigt wird, z.B. «Schweiz». */
   prompt: string
-  /** Die richtige Antwort, z.B. «Bern». */
+  /** Die richtige Antwort, z.B. «Bern» (im Kartenmodus: der Name der gesuchten Fläche). */
   answer: string
   /** Antwortvorschläge (nur bei Multiple Choice, sonst leer). */
   choices: string[]
@@ -16,18 +16,41 @@ export interface Question {
 
 /** Ergebnis einer beantworteten Frage. */
 export interface AnswerResult {
-  /** Was die spielende Person gewählt oder eingetippt hat. */
+  /** Was die spielende Person gewählt oder eingetippt hat (im Kartenmodus: der erste Klick). */
   given: string
+  /** Richtig beim ersten Versuch. */
   correct: boolean
   /** false, wenn die Antwort zwar zählt, aber anders geschrieben ist (z.B. «Reykjavik»). */
   exact: boolean
+  /** Nur Kartenmodus: Anzahl Klicks auf falsche Flächen. */
+  wrongClicks?: number
 }
 
 export interface RoundSettings {
+  /** ID der Fragestellung (bei Modus Karte: ID der Kartenfrage). */
   questionTypeId: string
   mode: ModeId
   /** Anzahl Fragen (höchstens so viele, wie die Sammlung Einträge hat). */
   length: number
+}
+
+/** Was für die gewählte Fragestellung gezeigt und gefragt wird, unabhängig vom Modus. */
+export interface ResolvedQuestion {
+  label: string
+  promptField: string
+  answerField: string
+}
+
+/** Kartenmodus: Nach so vielen Fehlklicks wird das gesuchte Land gezeigt. */
+export const MAX_WRONG_CLICKS = 3
+
+/** Kartenmodus: beim ersten Klick gefunden, mit weiteren Versuchen gefunden oder nicht gefunden. */
+export type MapOutcome = 'first' | 'retry' | 'missed'
+
+export function mapOutcome(result: AnswerResult): MapOutcome {
+  const wrong = result.wrongClicks ?? 0
+  if (wrong === 0) return 'first'
+  return wrong < MAX_WRONG_CLICKS ? 'retry' : 'missed'
 }
 
 /** Gibt eine neu gemischte Kopie der Liste zurück (Fisher-Yates). */
@@ -40,35 +63,49 @@ export function shuffle<T>(list: readonly T[]): T[] {
   return result
 }
 
-export function getQuestionType(collection: Collection, id: string): QuestionType {
-  const questionType = collection.questions.find((q) => q.id === id)
-  if (!questionType) throw new Error(`Fragestellung «${id}» gibt es in «${collection.id}» nicht`)
+/** Die Fragestellungen, die ein Modus anbietet, mit Beschriftung wie «Land → Hauptstadt». */
+export function questionChoices(collection: Collection, mode: ModeId): { id: string; title: string }[] {
+  const label = (field: string) => collection.fieldLabels[field] ?? field
+  if (mode === 'map') {
+    return (collection.map?.questions ?? []).map((q) => ({ id: q.id, title: `${label(q.promptField)} → Karte` }))
+  }
+  return collection.questions.map((q) => ({
+    id: q.id,
+    title: `${label(q.promptField)} → ${label(q.answerField)}`,
+  }))
+}
+
+export function resolveQuestion(collection: Collection, settings: RoundSettings): ResolvedQuestion {
+  if (settings.mode === 'map') {
+    const mapQuestion = collection.map?.questions.find((q) => q.id === settings.questionTypeId)
+    if (!collection.map || !mapQuestion) {
+      throw new Error(`Kartenfrage «${settings.questionTypeId}» gibt es in «${collection.id}» nicht`)
+    }
+    return { label: mapQuestion.label, promptField: mapQuestion.promptField, answerField: collection.map.labelField }
+  }
+  const questionType = collection.questions.find((q) => q.id === settings.questionTypeId)
+  if (!questionType) {
+    throw new Error(`Fragestellung «${settings.questionTypeId}» gibt es in «${collection.id}» nicht`)
+  }
   return questionType
 }
 
 /** Richtige Antwort plus zufällige falsche aus derselben Sammlung, gemischt. */
-export function makeChoices(
-  collection: Collection,
-  item: Item,
-  questionType: QuestionType,
-  count = 4,
-): string[] {
-  const answer = item.fields[questionType.answerField]
-  const others = new Set(
-    collection.items.map((other) => other.fields[questionType.answerField]).filter((v) => v !== answer),
-  )
+export function makeChoices(collection: Collection, item: Item, answerField: string, count = 4): string[] {
+  const answer = item.fields[answerField]
+  const others = new Set(collection.items.map((other) => other.fields[answerField]).filter((v) => v !== answer))
   return shuffle([answer, ...shuffle([...others]).slice(0, count - 1)])
 }
 
 /** Stellt eine Runde zusammen: zufällige Einträge, bei Multiple Choice mit fertigen Vorschlägen. */
 export function buildRound(collection: Collection, settings: RoundSettings): Question[] {
-  const questionType = getQuestionType(collection, settings.questionTypeId)
+  const { promptField, answerField } = resolveQuestion(collection, settings)
   return shuffle(collection.items)
     .slice(0, settings.length)
     .map((item) => ({
       item,
-      prompt: item.fields[questionType.promptField],
-      answer: item.fields[questionType.answerField],
-      choices: settings.mode === 'choice' ? makeChoices(collection, item, questionType) : [],
+      prompt: item.fields[promptField],
+      answer: item.fields[answerField],
+      choices: settings.mode === 'choice' ? makeChoices(collection, item, answerField) : [],
     }))
 }

@@ -40,12 +40,29 @@ export interface Collection {
   questions: QuestionType[]
   /** Herkunft der Daten (URL), damit jeder Fakt nachprüfbar ist. */
   source: string
-  /** ID der anklickbaren Karte, falls die Sammlung im Kartenmodus spielbar ist. */
-  mapId?: string
+  /** Kartenmodus, falls die Item-IDs Flächen einer Karte in src/maps/ sind. */
+  map?: CollectionMap
 }
 
-/** Spielmodus: Antwort aus vier Vorschlägen wählen oder selbst eintippen. */
-export type ModeId = 'choice' | 'typing'
+/** Kartenmodus einer Sammlung: welche Karte und welche Fragen. */
+export interface CollectionMap {
+  /** ID der Karte, z.B. 'europa' (siehe src/maps/index.ts). */
+  id: string
+  /** Feld, das eine angeklickte Fläche benennt, z.B. 'name' → «Das ist Italien». */
+  labelField: string
+  questions: MapQuestion[]
+}
+
+/** Eine Frage im Kartenmodus: Der Wert von `promptField` wird gezeigt, die Antwort ist ein Klick. */
+export interface MapQuestion {
+  id: string
+  /** z.B. «Wo liegt dieses Land?» */
+  label: string
+  promptField: string
+}
+
+/** Spielmodus: aus vier Vorschlägen wählen, selbst eintippen oder auf der Karte anklicken. */
+export type ModeId = 'choice' | 'typing' | 'map'
 
 /** Lernstand eines Eintrags für eine Fragestellung (Leitner-System). */
 export interface ItemProgress {

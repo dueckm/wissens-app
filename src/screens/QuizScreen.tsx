@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { buildRound, getQuestionType } from '../core/quiz'
+import { Suspense, useCallback, useState } from 'react'
+import { buildRound, resolveQuestion } from '../core/quiz'
 import type { AnswerResult, Question, RoundSettings } from '../core/quiz'
 import type { Collection } from '../core/types'
+import { MapMode, MapRoundOverview } from '../modes/MapMode'
 import { MultipleChoice } from '../modes/MultipleChoice'
 import { TypeIn } from '../modes/TypeIn'
 
@@ -14,10 +15,11 @@ interface Props {
 
 /** Spielt eine Runde: Frage für Frage, mit Rückmeldung, am Ende eine Auswertung. */
 export function QuizScreen({ collection, settings, onExit }: Props) {
-  const questionType = getQuestionType(collection, settings.questionTypeId)
+  const { label } = resolveQuestion(collection, settings)
   const [questions, setQuestions] = useState(() => buildRound(collection, settings))
   const [results, setResults] = useState<AnswerResult[]>([])
   const [index, setIndex] = useState(0)
+  const next = useCallback(() => setIndex((i) => i + 1), [])
 
   function restart() {
     setQuestions(buildRound(collection, settings))
@@ -25,8 +27,18 @@ export function QuizScreen({ collection, settings, onExit }: Props) {
     setIndex(0)
   }
 
+  const answered = results.map((result, i) => ({ question: questions[i], result }))
+
   if (index >= questions.length) {
-    return <Summary questions={questions} results={results} onRestart={restart} onExit={onExit} />
+    return (
+      <Summary
+        collection={collection}
+        showMap={settings.mode === 'map'}
+        answered={answered}
+        onRestart={restart}
+        onExit={onExit}
+      />
+    )
   }
 
   const question = questions[index]
@@ -38,8 +50,8 @@ export function QuizScreen({ collection, settings, onExit }: Props) {
     setResults((previous) => (previous.length === index ? [...previous, newResult] : previous))
   }
 
-  return (
-    <section className="quiz">
+  const top = (
+    <>
       <div className="quiz-top">
         <span>
           Frage {index + 1} von {questions.length}
@@ -51,9 +63,35 @@ export function QuizScreen({ collection, settings, onExit }: Props) {
       <div className="progress" aria-hidden="true">
         <div className="progress-bar" style={{ width: `${((index + (result ? 1 : 0)) / questions.length) * 100}%` }} />
       </div>
+    </>
+  )
 
+  if (settings.mode === 'map') {
+    return (
+      <section className="quiz is-map">
+        {top}
+        <Suspense fallback={<p className="muted">Karte wird geladen …</p>}>
+          <MapMode
+            key={index}
+            collection={collection}
+            question={question}
+            label={label}
+            result={result}
+            onAnswer={answer}
+            onNext={next}
+            isLast={isLast}
+            answered={answered.slice(0, index)}
+          />
+        </Suspense>
+      </section>
+    )
+  }
+
+  return (
+    <section className="quiz">
+      {top}
       <div className="card question-card">
-        <p className="question-label">{questionType.label}</p>
+        <p className="question-label">{label}</p>
         <p className="question-prompt">{question.prompt}</p>
       </div>
 
@@ -80,7 +118,7 @@ export function QuizScreen({ collection, settings, onExit }: Props) {
               </>
             )}
           </p>
-          <button type="button" className="button" autoFocus onClick={() => setIndex(index + 1)}>
+          <button type="button" className="button" autoFocus onClick={next}>
             {isLast ? 'Auswertung' : 'Weiter'}
           </button>
         </div>
@@ -90,25 +128,30 @@ export function QuizScreen({ collection, settings, onExit }: Props) {
 }
 
 interface SummaryProps {
-  questions: Question[]
-  results: AnswerResult[]
+  collection: Collection
+  showMap: boolean
+  answered: { question: Question; result: AnswerResult }[]
   onRestart: () => void
   onExit: () => void
 }
 
 /** Auswertung am Ende der Runde, mit allen Fehlern zum Nachlesen. */
-function Summary({ questions, results, onRestart, onExit }: SummaryProps) {
-  const correct = results.filter((r) => r.correct).length
-  const mistakes = questions
-    .map((question, i) => ({ question, result: results[i] }))
-    .filter(({ result }) => !result.correct)
+function Summary({ collection, showMap, answered, onRestart, onExit }: SummaryProps) {
+  const correct = answered.filter(({ result }) => result.correct).length
+  const mistakes = answered.filter(({ result }) => !result.correct)
 
   return (
-    <section className="card summary">
+    <section className={showMap ? 'card summary is-map' : 'card summary'}>
       <h2>Runde fertig</h2>
       <p className="summary-score">
-        {correct} von {questions.length} richtig
+        {correct} von {answered.length} richtig
       </p>
+
+      {showMap && (
+        <Suspense fallback={null}>
+          <MapRoundOverview collection={collection} answered={answered} />
+        </Suspense>
+      )}
 
       {mistakes.length === 0 ? (
         <p>Alles richtig, stark!</p>
@@ -118,7 +161,13 @@ function Summary({ questions, results, onRestart, onExit }: SummaryProps) {
           <ul className="mistakes">
             {mistakes.map(({ question, result }) => (
               <li key={question.item.id}>
-                {question.prompt} → <strong>{question.answer}</strong>{' '}
+                {question.prompt}
+                {question.prompt !== question.answer && (
+                  <>
+                    {' '}
+                    → <strong>{question.answer}</strong>
+                  </>
+                )}{' '}
                 <span className="muted">(deine Antwort: {result.given})</span>
               </li>
             ))}

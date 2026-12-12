@@ -40,7 +40,8 @@ Einträgen mit Eigenschaften wird in verschiedenen **Spielmodi** abgefragt.
 - `src/modes/`: Spielmodi: Multiple Choice, Eintippen, Auf Karte klicken, Speed (generierte Aufgaben)
 - `src/screens/`: Bildschirme (Start, Sektor, Sammlung, Quiz); `src/components/`: wiederverwendbare Bausteine;
   `src/router.ts`: Hash-Routing
-- `src/maps/`: anklickbare SVG-Grafiken. Das sind nicht nur Landkarten, sondern auch Periodensystem, Farbcodes usw.
+- `src/maps/`: anklickbare SVG-Grafiken (`ClickableMap.tsx`, Daten per Skript erzeugt, Liste in `index.ts`). Das sind
+  nicht nur Landkarten, sondern auch Periodensystem, Farbcodes usw.
 - `scripts/`: Import-Skripte, die Sammlungen aus offenen Quellen erzeugen
 
 Die Typen in `src/core/types.ts` sind ein erster Entwurf. Die erste Feature-Session darf sie anpassen,
@@ -69,6 +70,6 @@ danach nur noch bewusst und mit Plan ändern, weil alle Sammlungen darauf aufbau
 ## Quellen (offene Daten)
 
 - Wikidata Query Service: Länder, Hauptstädte, Elemente. https://query.wikidata.org/ (CC0)
-- Natural Earth: Weltkarte. https://www.naturalearthdata.com/ (Public Domain)
+- Natural Earth: Weltkarte, Länder 1:10 Mio., Sicht Deutschland (POV DEU) v5.1.2. https://www.naturalearthdata.com/ (Public Domain). Import: `scripts/import-karten.ts`
 - swisstopo swissBOUNDARIES3D: Kantonsgrenzen. https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d (offene Daten, Quelle angeben)
 - flag-icons: Flaggen als SVG. https://github.com/lipis/flag-icons (MIT)

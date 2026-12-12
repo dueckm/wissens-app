@@ -2,7 +2,8 @@
 // Nicht von Hand ändern: Skript anpassen und mit `npm run import:hauptstaedte-europa` neu erzeugen.
 // Daten: Wikidata (CC0). Der Link in `source` öffnet die verwendete Abfrage.
 
-import type { Collection } from '../../core/types'
+// Import mit .ts-Endung, damit auch Skripte (z.B. import-karten.ts) diese Datei direkt laden können.
+import type { Collection } from '../../core/types.ts'
 
 export const hauptstaedteEuropa: Collection = {
   id: 'hauptstaedte-europa',
@@ -25,6 +26,14 @@ export const hauptstaedteEuropa: Collection = {
       answerField: 'name',
     },
   ],
+  map: {
+    id: 'europa',
+    labelField: 'name',
+    questions: [
+      { id: 'map-name', label: 'Wo liegt dieses Land?', promptField: 'name' },
+      { id: 'map-capital', label: 'In welchem Land liegt diese Hauptstadt?', promptField: 'capital' },
+    ],
+  },
   items: [
     { id: 'AL', fields: { name: 'Albanien', capital: 'Tirana' } }, // Q222
     { id: 'AD', fields: { name: 'Andorra', capital: 'Andorra la Vella' } }, // Q228
