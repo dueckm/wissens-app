@@ -4,14 +4,16 @@
 //
 // Jede Karte ist ein Ausschnitt mit passender Projektion und besteht aus Ebenen (von unten nach oben):
 // - europa:  Länder von Natural Earth (Public Domain), ID = ISO-Code
+// - welt:    Länder und grosse Seen von Natural Earth
 // - schweiz: Nachbarländer von Natural Earth (grau), Kantone von swisstopo (ID = Kürzel), Seen vom BAFU
 // Jede Fläche wird ein eigener SVG-Pfad.
 
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { geoArea, geoAzimuthalEqualArea, geoContains, geoPath, geoStream } from 'd3-geo'
+import { geoArea, geoAzimuthalEqualArea, geoContains, geoEqualEarth, geoPath, geoStream } from 'd3-geo'
 import type { GeoProjection } from 'd3-geo'
 import { hauptstaedteEuropa } from '../src/data/geografie/hauptstaedte-europa.ts'
+import { hauptstaedteWelt } from '../src/data/geografie/hauptstaedte-welt.ts'
 import { kantone } from '../src/data/geografie/kantone.ts'
 import { USER_AGENT, reportErrors } from './lib/wikidata.ts'
 
@@ -21,6 +23,11 @@ const NE_VERSION = 'v5.1.2'
 // Das entspricht der Schweizer Haltung und den Wikidata-Daten der Sammlungen (siehe ROADMAP).
 const NE_URL = `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${NE_VERSION}/geojson/ne_10m_admin_0_countries_deu.geojson`
 const NE_SOURCE = `Natural Earth 1:10m Admin 0 – Countries, Sicht Deutschland (POV DEU), ${NE_VERSION}, Public Domain`
+// Seen: In den Länderflächen von Natural Earth zählen Seen zum Land (ausser dem Kaspischen Meer).
+const NE_LAKES_URL = `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${NE_VERSION}/geojson/ne_10m_lakes.geojson`
+const WELT_SOURCE = `${NE_SOURCE}; Seen: Natural Earth 1:10m Lakes, ${NE_VERSION}, Public Domain`
+/** Seen ab dieser Fläche (km², berechnet) kommen auf die Weltkarte. */
+const MIN_WORLD_LAKE_KM2 = 5000
 
 // Schnittstelle der Geodaten des Bundes (geo.admin.ch). Liefert einzelne Objekte als GeoJSON.
 const GEO_ADMIN = 'https://api3.geo.admin.ch/rest/services/api/MapServer'
@@ -42,7 +49,11 @@ const MAPS_DIR = join(import.meta.dirname, '..', 'src', 'maps')
 const TOLERANCE = 0.4
 /** Kleine Inseln unter dieser Fläche (Pixel²) fallen weg, ausser es ist die grösste Fläche des Landes. */
 const MIN_RING_AREA = 0.8
-/** Länder, deren Fläche schmaler als so viele Pixel ist, bekommen zusätzlich einen Klick-Kreis. */
+/**
+ * Länder, deren grösste Teilfläche schmaler als so viele Pixel ist, bekommen zusätzlich einen Klick-Kreis
+ * (auf dieser Teilfläche). Massgebend ist die grösste Teilfläche, weil Inselstaaten wie Kiribati weit
+ * verstreut sind: Zusammen wären sie gross, jede Insel einzeln ist kaum anklickbar.
+ */
 const SMALL_SIZE = 10
 
 /** Stichproben, die das Skript prüft: Dieser Punkt (Länge, Breite) muss in diesem Land liegen. */
@@ -85,6 +96,8 @@ interface MapView {
   requiredIds: string[]
   /** Von unten nach oben gezeichnet */
   layers: Layer[]
+  /** Stärkster Zoom in der App (ohne Angabe: Standard der App) */
+  maxZoom?: number
 }
 
 interface Shape {
@@ -96,6 +109,8 @@ interface Shape {
 
 const EUROPA_BOUNDS: Bounds = [-25, 33, 55, 71.5]
 const SCHWEIZ_BOUNDS: Bounds = [5.7, 45.65, 10.75, 47.95]
+// Ganze Welt ohne Antarktis. Mittelpunkt 10° Ost, die Schnittkante liegt bei 170° West im Pazifik.
+const WELT_BOUNDS: Bounds = [-169.9, -57, 189.9, 84]
 
 async function getJson<T>(url: string): Promise<T> {
   const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } })
@@ -106,6 +121,16 @@ async function getJson<T>(url: string): Promise<T> {
 async function fetchCountries(): Promise<Feature[]> {
   const json = await getJson<{ features: Feature[] }>(NE_URL)
   return json.features
+}
+
+/** Fläche in km² (d3 rechnet auf der Kugel in Steradiant). */
+function areaKm2(feature: Feature): number {
+  return geoArea(feature as never) * EARTH_RADIUS_KM ** 2
+}
+
+async function fetchWorldLakes(): Promise<Feature[]> {
+  const json = await getJson<{ features: Feature[] }>(NE_LAKES_URL)
+  return json.features.filter((feature) => areaKm2(feature) >= MIN_WORLD_LAKE_KM2)
 }
 
 interface GeoAdminHit {
@@ -297,16 +322,17 @@ function buildLayer(layer: Layer, view: MapView): Shape[] {
   const shapes: Shape[] = []
   for (const [id, rings] of ringsById) {
     const prepared = prepareRings(rings)
-    if (prepared.length === 0) continue
-    const shape: Shape = { id, d: toPath(prepared) }
     if (layer.water) {
-      shape.water = true
-      shapes.push(shape)
+      if (prepared.length > 0) shapes.push({ id, d: toPath(prepared), water: true })
       continue
     }
 
-    const xs = prepared.flat().map(([x]) => x)
-    const ys = prepared.flat().map(([, y]) => y)
+    // Ein Land, das kleiner als ein Zehntelpixel ist (z.B. die Vatikanstadt auf der Weltkarte), hat keine
+    // sichtbare Fläche mehr und bleibt nur als Klick-Kreis.
+    const shape: Shape = { id, d: toPath(prepared) }
+    const largest = (prepared.length > 0 ? prepared : rings).reduce((a, b) => (ringArea(b) > ringArea(a) ? b : a))
+    const xs = largest.map(([x]) => x)
+    const ys = largest.map(([, y]) => y)
     const width = Math.max(...xs) - Math.min(...xs)
     const height = Math.max(...ys) - Math.min(...ys)
     if (Math.max(width, height) < SMALL_SIZE) {
@@ -334,7 +360,7 @@ import type { MapData } from './types'
 export const ${view.exportName}: MapData = {
   id: '${view.id}',
   width: ${view.width},
-  height: ${height},
+  height: ${height},${view.maxZoom ? `\n  maxZoom: ${view.maxZoom},` : ''}
   source: '${view.source}',
   shapes: [
 ${lines.join('\n')}
@@ -363,7 +389,7 @@ function checkCantons(features: Feature[], errors: string[]): void {
     const code = String(feature.properties.ak)
     if (seen.has(code)) errors.push(`Kanton ${code} kommt bei swisstopo mehrfach vor`)
     seen.add(code)
-    const computed = geoArea(feature as never) * EARTH_RADIUS_KM ** 2
+    const computed = areaKm2(feature)
     const official = Number(feature.properties.flaeche) / 100
     if (!(Math.abs(computed / official - 1) <= AREA_TOLERANCE)) {
       errors.push(`Kanton ${code}: berechnete Fläche ${computed.toFixed(1)} km² statt ${official.toFixed(1)} km²`)
@@ -371,7 +397,14 @@ function checkCantons(features: Feature[], errors: string[]): void {
   }
 }
 
-function buildViews(countries: Feature[], cantons: Feature[], lakes: Feature[]): MapView[] {
+interface Sources {
+  countries: Feature[]
+  worldLakes: Feature[]
+  cantons: Feature[]
+  swissLakes: Feature[]
+}
+
+function buildViews({ countries, worldLakes, cantons, swissLakes }: Sources): MapView[] {
   return [
     {
       id: 'europa',
@@ -398,8 +431,25 @@ function buildViews(countries: Feature[], cantons: Feature[], lakes: Feature[]):
         // Die Schweiz selbst liegt grau unter den Kantonen, damit an der Grenze keine Lücken entstehen.
         { features: countries, idOf: (feature) => `land-${countryId(feature)}` },
         { features: cantons, idOf: (feature) => String(feature.properties.ak), onlyItems: true },
-        { features: lakes, idOf: (feature) => `see-${feature.id}`, water: true },
+        { features: swissLakes, idOf: (feature) => `see-${feature.id}`, water: true },
       ],
+    },
+    {
+      id: 'welt',
+      exportName: 'weltMap',
+      width: 1400,
+      // Equal Earth: flächentreue Weltkarte, Mittelpunkt 10° Ost.
+      projection: geoEqualEarth().rotate([-10, 0]),
+      bounds: WELT_BOUNDS,
+      source: WELT_SOURCE,
+      requiredIds: hauptstaedteWelt.items.map((item) => item.id),
+      layers: [
+        { features: countries, idOf: countryId },
+        { features: worldLakes, idOf: (feature) => `see-${feature.properties.ne_id}`, water: true },
+      ],
+      // Kleine Inselstaaten (z.B. die Kleinen Antillen) liegen so nah beieinander, dass man auf dem Handy
+      // stark zoomen muss, bis ihre Klick-Kreise getrennt sind.
+      maxZoom: 32,
     },
   ]
 }
@@ -407,16 +457,18 @@ function buildViews(countries: Feature[], cantons: Feature[], lakes: Feature[]):
 async function main(): Promise<void> {
   console.log(`Lade Natural Earth ${NE_VERSION} …`)
   const countries = await fetchCountries()
+  console.log(`Lade Seen ab ${MIN_WORLD_LAKE_KM2} km² (Natural Earth) …`)
+  const worldLakes = await fetchWorldLakes()
   console.log('Lade Kantonsgrenzen (swisstopo) …')
   const cantons = await fetchCantons()
   console.log(`Lade Seen ab ${MIN_LAKE_KM2} km² (BAFU) …`)
-  const lakes = await fetchLakes()
+  const swissLakes = await fetchLakes()
   const errors: string[] = []
   checkCountries(countries, errors)
   checkCantons(cantons, errors)
 
   const outputs: { file: string; content: string; summary: string }[] = []
-  for (const view of buildViews(countries, cantons, lakes)) {
+  for (const view of buildViews({ countries, worldLakes, cantons, swissLakes })) {
     const height = fitView(view)
     const required = new Set(view.requiredIds)
     const shapes: Shape[] = []

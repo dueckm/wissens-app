@@ -3,12 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { clampView, clampWidth, fullView, zoomAround } from './zoom'
-import type { ViewBox } from './zoom'
-
-interface Size {
-  width: number
-  height: number
-}
+import type { Size, ViewBox } from './zoom'
 
 interface Options {
   map: Size

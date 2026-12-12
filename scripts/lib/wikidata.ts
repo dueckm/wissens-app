@@ -42,6 +42,17 @@ export function literal(text: string): string {
   return `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
 }
 
+/**
+ * Trennzeichen bei mehreren gleichrangigen Antworten (z.B. zwei Hauptorten). Beim Eintippen zählt jede
+ * einzeln, siehe src/core/answer.ts.
+ */
+export const ALTERNATIVE_SEPARATOR = ' / '
+
+/** Gleichrangige Werte alphabetisch und mit « / » verbunden, z.B. «La Paz / Sucre». */
+export function joinAlternatives(values: string[]): string {
+  return [...values].sort((a, b) => a.localeCompare(b, 'de')).join(ALTERNATIVE_SEPARATOR)
+}
+
 export function groupBy<T>(list: T[], key: (entry: T) => string): Map<string, T[]> {
   const groups = new Map<string, T[]>()
   for (const entry of list) {

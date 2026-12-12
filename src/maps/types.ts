@@ -16,6 +16,8 @@ export interface MapData {
   id: string
   width: number
   height: number
+  /** Stärkster Zoom, z.B. für eine Weltkarte mit winzigen Inselstaaten (ohne Angabe: 8-fach). */
+  maxZoom?: number
   /** Herkunft und Lizenz der Kartendaten. */
   source: string
   shapes: MapShape[]

@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "import:hauptstaedte-europa": "node scripts/import-hauptstaedte-europa.ts",
+    "import:hauptstaedte": "node scripts/import-hauptstaedte.ts",
     "import:kantone": "node scripts/import-kantone.ts",
     "import:karten": "node scripts/import-karten.ts"
   },

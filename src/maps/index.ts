@@ -27,6 +27,10 @@ const MAPS: Record<string, MapEntry> = {
     ],
     load: () => import('./schweiz').then((module) => module.schweizMap),
   },
+  welt: {
+    credits: [{ label: 'Natural Earth', url: 'https://www.naturalearthdata.com/' }],
+    load: () => import('./welt').then((module) => module.weltMap),
+  },
 }
 
 const loaded = new Map<string, Promise<MapData>>()

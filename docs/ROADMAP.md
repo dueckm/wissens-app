@@ -21,13 +21,19 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
   zeigt die Kantone (swisstopo), die Seen ab 10 km² (BAFU) und die Nachbarländer (Natural Earth).
   Eintippen akzeptiert jetzt auch fehlende Punkte («St Gallen»). Die Karte füllt auf breiten Bildschirmen
   den Platz ohne seitliche Ränder.
+- **2026-12-12:** «Hauptstädte der Welt» ist spielbar (202 Länder aus Wikidata) in allen drei Modi, mit einer
+  Weltkarte (Natural Earth, Equal-Earth-Projektion, ohne Antarktis, grosse Seen ab 5000 km² blau). Europa und
+  Welt entstehen aus einem gemeinsamen Skript (`npm run import:hauptstaedte`). Länder mit mehreren
+  Hauptstädten zeigen alle («La Paz / Sucre»). Die Weltkarte lässt sich bis 32-fach zoomen, damit die
+  Klick-Kreise der Karibik- und Pazifikinseln auf dem Handy getrennt antippbar sind. Eintippen ignoriert jetzt
+  auch Apostrophe («NDjamena», «St Georges»).
 
 ## Nächste Schritte (der Reihe nach)
 
 - [x] 0. Grundgerüst: Projekt, Git, `CLAUDE.md`, Startseite mit Sektoren
 - [x] 1. Erste Sammlung «Hauptstädte Europas»: Import-Skript aus Wikidata, Spielmodi Multiple Choice und Eintippen
 - [ ] 2. Fortschritt speichern (localStorage, Leitner-Boxen) und pro Sammlung anzeigen, wie viel man beherrscht
-- [ ] 3. Kartenmodus: ~~Europa~~ (erledigt), ~~Schweizer Kantone~~ (erledigt), Weltkarte (gleiches Skript, anderer Ausschnitt)
+- [x] 3. Kartenmodus: Europa, Schweizer Kantone, Weltkarte («Hauptstädte der Welt»)
 - [ ] 4. Mathematik: Kopfrechnen auf Zeit (generierte Aufgaben, Bestzeiten)
 - [ ] 5. Chemie: Periodensystem (Kartenmodus wiederverwenden)
 - [ ] 6. Physik und Elektrotechnik (Einheiten, Konstanten, Schaltzeichen, Farbcodes)
@@ -47,6 +53,11 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - Zeit und Bestzeit pro Kartenrunde (Speedrun «alle 49 Länder»)
 - Kantone: Kantonswappen (offene Lizenz prüfen), Bezirke oder Gemeinden eines Kantons
 - Eintippen bei «A / B»: nach richtiger Teilantwort auch die andere zeigen («Herisau / Trogen»)
+- Kontinent-Sammlungen (Afrika, Asien, Amerika, Ozeanien) mit der Weltkarte in kleinerem Ausschnitt
+  (neue Ansicht in `import-karten.ts`, neue Sammlung in `import-hauptstaedte.ts`)
+- Seen auch auf der Europakarte (Ladogasee, Genfersee, Bodensee …)
+- Weltkarte auf dem Handy im Hochformat ist nur ca. 150 px hoch: Hinweis «Handy quer halten» oder eine
+  höhere Karte (z.B. ohne Arktis) prüfen
 
 ## Entscheidungen
 
@@ -74,13 +85,28 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - Kartenmodus: «richtig» in der Auswertung heisst «beim ersten Klick». Nach 3 Fehlklicks wird das Land gezeigt.
 - Zoom ändert nur die `viewBox` des SVG (eigener Code in `src/maps/zoom.ts` und `useZoomPan.ts`, keine
   Bibliothek). Kreise und Stecknadel behalten auf dem Bildschirm ihre Grösse, Grenzlinien bleiben gleich dünn.
-  Wer mehr als 5 Pixel zieht, verschiebt; das zählt nicht als Klick. Höchstens 8-fach. Die Zoom-Knöpfe liegen
-  unten rechts, weil dort auf der Europakarte nur graue Umgebung ist.
+  Wer mehr als 5 Pixel zieht, verschiebt; das zählt nicht als Klick. Höchstens 8-fach, ausser die Karte
+  sagt etwas anderes (`MapData.maxZoom`, Weltkarte 32-fach). Die Zoom-Knöpfe liegen unten rechts, weil dort
+  auf der Europakarte nur graue Umgebung ist.
 - Kantone: ID = Kürzel aus dem ISO-3166-2-Code (`CH-ZH` → `ZH`). Name = deutsche Wikidata-Bezeichnung ohne
   «Kanton » davor. Hat ein Kanton laut Wikidata mehrere gleichrangige Hauptorte (Appenzell Ausserrhoden:
   Herisau, Trogen), gelten alle: Anzeige «Herisau / Trogen». Beim Eintippen zählt jeder einzeln. Keine
   Wahl von Hand.
-- Eintippen: Eine Lösung «A / B» akzeptiert A oder B allein; Punkte zählen nicht.
+- Eintippen: Eine Lösung «A / B» akzeptiert A oder B allein; Punkte und Apostrophe (’ ' ʻ) zählen nicht.
+- «Welt» = alle Einträge vom Typ «Land» oder «souveräner Staat» mit ISO-Code, gleiche Regel wie Europa ohne
+  Kontinent: 202 Länder, auch Taiwan, Palästina, Kosovo, Vatikanstadt, Cookinseln, Niue, Aruba, Curaçao und
+  Sint Maarten. Europa ist die Teilmenge mit Kontinent Europa; beide kommen aus derselben Abfrage.
+- Namen: deutsche Wikidata-Bezeichnung, sonst die mehrsprachige (`mul`), z.B. «Abuja», «St. John's».
+  Mehrere gleichrangige Hauptstädte (Bolivien, Sri Lanka, Südafrika, Eswatini, Jemen, Palästina) gelten
+  alle, wie bei den Kantonen. Bewusste Namenswahl nur über `PREFERRED_NAME` und nur mit einem Namen, den
+  Wikidata als deutsche Bezeichnung, deutschen Alias oder `de-ch` führt (bisher: «Nauru» statt «Naoero»).
+- Weltkarte: Equal Earth mit Mittelpunkt 10° O (Schnittkante 170° W, Fidschi/Samoa/Tonga bleiben ganz),
+  57° S bis 84° N, 1400 px breit (ca. 250 KB, gezippt 95 KB). Seen von Natural Earth ab 5000 km², weil
+  Natural Earth die Seen (ausser dem Kaspischen Meer) zur Landfläche zählt. Länder, die kleiner als ein
+  Zehntelpixel sind (Vatikanstadt), erscheinen nur als Klick-Kreis.
+- Klick-Kreise: Massgebend ist die grösste Teilfläche eines Landes (unter 10 px), und der Kreis sitzt auf ihr.
+  So bekommen verstreute Inselstaaten (Kiribati, Malediven) einen Kreis. Bei Kiribati liegt er auf Kiritimati,
+  der grössten Insel, nicht bei der Hauptstadt Tarawa.
 - Schweizer Karte: Kantonsgrenzen von swisstopo (swissBOUNDARIES3D, Datenstand 01.01.2026) und Seen vom
   BAFU, beides über die Schnittstelle api3.geo.admin.ch als GeoJSON. Das Skript dreht falsch herum laufende
   Ringe um und prüft jede Kantonsfläche auf ±1 % gegen die Angabe von swisstopo. Die Kantone von swisstopo und

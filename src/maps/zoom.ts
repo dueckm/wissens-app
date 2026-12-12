@@ -9,13 +9,15 @@ export interface ViewBox {
   h: number
 }
 
-interface Size {
+export interface Size {
   width: number
   height: number
+  /** Stärkster Zoom dieser Karte (ohne Angabe: DEFAULT_MAX_ZOOM). */
+  maxZoom?: number
 }
 
-/** Stärkster Zoom: ein Achtel der Kartenbreite. */
-export const MAX_ZOOM = 8
+/** Stärkster Zoom, wenn die Karte nichts anderes sagt: ein Achtel der Kartenbreite. */
+export const DEFAULT_MAX_ZOOM = 8
 
 export function fullView(map: Size): ViewBox {
   return { x: 0, y: 0, w: map.width, h: map.height }
@@ -25,9 +27,9 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-/** Breite eines Ausschnitts auf erlaubte Werte begrenzen (ganze Karte bis MAX_ZOOM). */
+/** Breite eines Ausschnitts auf erlaubte Werte begrenzen (ganze Karte bis zum stärksten Zoom). */
 export function clampWidth(width: number, map: Size): number {
-  return clamp(width, map.width / MAX_ZOOM, map.width)
+  return clamp(width, map.width / (map.maxZoom ?? DEFAULT_MAX_ZOOM), map.width)
 }
 
 /** Ausschnitt innerhalb der Karte halten, Seitenverhältnis der Karte beibehalten. */

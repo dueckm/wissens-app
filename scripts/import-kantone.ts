@@ -7,7 +7,7 @@
 
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { fetchBindings, groupBy, literal, qidOf, queryLink, reportErrors, swiss } from './lib/wikidata.ts'
+import { fetchBindings, groupBy, joinAlternatives, literal, qidOf, queryLink, reportErrors, swiss } from './lib/wikidata.ts'
 import type { Binding } from './lib/wikidata.ts'
 
 const OUTPUT = join(import.meta.dirname, '..', 'src', 'data', 'geografie', 'kantone.ts')
@@ -29,8 +29,6 @@ ORDER BY ?iso`
 
 /** Die deutschen Bezeichnungen lauten «Kanton Zürich»; in der App heisst es nur «Zürich». */
 const NAME_PREFIX = 'Kanton '
-/** Trennzeichen, wenn ein Kanton mehrere gleichrangige Hauptorte hat. Beim Eintippen zählt jeder einzeln. */
-const CAPITAL_SEPARATOR = ' / '
 
 interface Entry {
   qid: string
@@ -91,7 +89,6 @@ function validate(entries: Entry[], errors: string[], log: string[]): Canton[] {
       else errors.push(`${where}: Hauptort ${qid} ohne deutschen Namen`)
     }
     if (capitalNames.length !== entry.capitals.size) continue
-    capitalNames.sort((a, b) => a.localeCompare(b, 'de'))
     if (capitalNames.length > 1) {
       log.push(`${match[1]}: mehrere gleichrangige Hauptorte, alle gelten: ${capitalNames.join(', ')}`)
     }
@@ -99,7 +96,7 @@ function validate(entries: Entry[], errors: string[], log: string[]): Canton[] {
       qid: entry.qid,
       code: match[1],
       name: swiss(entry.label.slice(NAME_PREFIX.length)),
-      capital: capitalNames.join(CAPITAL_SEPARATOR),
+      capital: joinAlternatives(capitalNames),
     })
   }
   return cantons
