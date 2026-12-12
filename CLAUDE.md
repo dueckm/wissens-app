@@ -27,15 +27,19 @@ Befehle:
 - `npm run dev`: Entwicklungsserver auf http://localhost:5173 (für Claude: `.claude/launch.json`, Name `wissens-app`)
 - `npm run build`: Typprüfung und Build, muss fehlerfrei laufen
 - `npm run lint`: muss fehlerfrei laufen
+- `npm run import:<sammlung>`: Import-Skript aus `scripts/` ausführen (TypeScript, läuft direkt mit Node 24)
 
 ## Architektur: eine Quiz-Engine, austauschbare Inhalte
 
 Hauptstädte, Flaggen, Kantone und Elemente funktionieren alle gleich: Eine **Sammlung** von
 Einträgen mit Eigenschaften wird in verschiedenen **Spielmodi** abgefragt.
 
-- `src/core/`: gemeinsame Typen (`types.ts`), Sektoren (`sectors.ts`), später Quiz-Engine und Fortschritt
-- `src/data/<sektor>/<sammlung>.ts`: **eine Datei pro Sammlung.** Eine neue Sammlung braucht keine Änderung an der Engine.
+- `src/core/`: gemeinsame Typen (`types.ts`), Sektoren (`sectors.ts`), Quiz-Engine (`quiz.ts`, `answer.ts`), später Fortschritt
+- `src/data/<sektor>/<sammlung>.ts`: **eine Datei pro Sammlung**, per Skript erzeugt und in `src/data/index.ts`
+  eingetragen. Eine neue Sammlung braucht keine Änderung an der Engine.
 - `src/modes/`: Spielmodi: Multiple Choice, Eintippen, Auf Karte klicken, Speed (generierte Aufgaben)
+- `src/screens/`: Bildschirme (Start, Sektor, Sammlung, Quiz); `src/components/`: wiederverwendbare Bausteine;
+  `src/router.ts`: Hash-Routing
 - `src/maps/`: anklickbare SVG-Grafiken. Das sind nicht nur Landkarten, sondern auch Periodensystem, Farbcodes usw.
 - `scripts/`: Import-Skripte, die Sammlungen aus offenen Quellen erzeugen
 

@@ -5,6 +5,9 @@
   --muted: #5d6673;
   --border: #e1e4e9;
   --accent: #2f6fde;
+  --on-accent: #ffffff;
+  --success: #1d8a4e;
+  --danger: #c93a3a;
 
   color-scheme: light dark;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -21,6 +24,9 @@
     --muted: #9aa3ae;
     --border: #2b3038;
     --accent: #6b9cf0;
+    --on-accent: #0e1420;
+    --success: #4cc38a;
+    --danger: #f07171;
   }
 }
 
@@ -37,6 +43,11 @@ body {
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
+}
+
+a {
+  color: var(--accent);
 }

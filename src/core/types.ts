@@ -1,5 +1,5 @@
 // Gemeinsame Datentypen. Alle Sektoren, Sammlungen und Spielmodi bauen darauf auf.
-// Erster Entwurf: siehe CLAUDE.md, bevor du hier etwas änderst.
+// Änderungen nur bewusst und mit Plan: siehe CLAUDE.md.
 
 export type SectorId = 'geografie' | 'mathematik' | 'chemie' | 'physik' | 'elektrotechnik'
 
@@ -20,10 +20,10 @@ export interface Item {
   info?: string
 }
 
-/** Eine Fragestellung innerhalb einer Sammlung, z.B. «Was ist die Hauptstadt von …?». */
+/** Eine Fragestellung innerhalb einer Sammlung, z.B. Land → Hauptstadt. */
 export interface QuestionType {
   id: string
-  /** Fragetext; {prompt} wird durch den Wert von `promptField` ersetzt. */
+  /** Frage, die über dem Wert von `promptField` steht, z.B. «Wie heisst die Hauptstadt?». */
   label: string
   promptField: string
   answerField: string
@@ -35,12 +35,17 @@ export interface Collection {
   sector: SectorId
   title: string
   items: Item[]
+  /** Anzeigenamen der Felder, z.B. { name: 'Land', capital: 'Hauptstadt' }. */
+  fieldLabels: Record<string, string>
   questions: QuestionType[]
   /** Herkunft der Daten (URL), damit jeder Fakt nachprüfbar ist. */
   source: string
   /** ID der anklickbaren Karte, falls die Sammlung im Kartenmodus spielbar ist. */
   mapId?: string
 }
+
+/** Spielmodus: Antwort aus vier Vorschlägen wählen oder selbst eintippen. */
+export type ModeId = 'choice' | 'typing'
 
 /** Lernstand eines Eintrags für eine Fragestellung (Leitner-System). */
 export interface ItemProgress {

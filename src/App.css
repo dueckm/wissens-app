@@ -4,21 +4,64 @@
   padding: 48px 20px;
 }
 
-.app-header {
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- Seitenkopf und Navigation ---------- */
+
+.page-header {
   margin-bottom: 32px;
 }
 
-.app-header h1 {
+.page-header h1 {
   font-size: 2rem;
   letter-spacing: -0.02em;
 }
 
-.app-header p {
+.page-header p {
   margin-top: 4px;
   color: var(--muted);
 }
 
-.sector-grid {
+.breadcrumb {
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.breadcrumb a {
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Karten ---------- */
+
+.card {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.card.is-link {
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.card.is-link:hover,
+.card.is-link:focus-visible {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.sector-grid,
+.collection-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
@@ -31,22 +74,34 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  height: 100%;
+}
+
+.sector-card.is-soon {
+  opacity: 0.75;
 }
 
 .sector-icon {
   font-size: 1.75rem;
 }
 
-.sector-card h2 {
+.sector-card h2,
+.collection-card h2 {
   font-size: 1.125rem;
 }
 
 .sector-card p {
   flex: 1;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.collection-card {
+  display: block;
+}
+
+.collection-card p {
+  margin-top: 4px;
   color: var(--muted);
   font-size: 0.9rem;
 }
@@ -59,4 +114,285 @@
   font-size: 0.75rem;
   border: 1px solid var(--border);
   border-radius: 999px;
+}
+
+.badge.is-ready {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---------- Knöpfe ---------- */
+
+.button {
+  padding: 10px 18px;
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.button-secondary {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.button-large {
+  padding: 12px 24px;
+  font-size: 1.05rem;
+}
+
+.link-button {
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Einstellungen ---------- */
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  max-width: 560px;
+}
+
+.option-group {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.option-group legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.option-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.option span {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.option input:checked + span {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.option input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Quiz ---------- */
+
+.quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 560px;
+}
+
+.quiz-top {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.progress {
+  height: 6px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s;
+}
+
+.question-card {
+  text-align: center;
+}
+
+.question-label {
+  color: var(--muted);
+}
+
+.question-prompt {
+  margin-top: 4px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.choice:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.choice:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.choice kbd {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.choice.is-correct,
+.type-in-field.is-correct {
+  background: color-mix(in srgb, var(--success) 15%, var(--surface));
+  border-color: var(--success);
+  opacity: 1;
+}
+
+.choice.is-wrong,
+.type-in-field.is-wrong {
+  background: color-mix(in srgb, var(--danger) 15%, var(--surface));
+  border-color: var(--danger);
+  opacity: 1;
+}
+
+.type-in {
+  display: flex;
+  gap: 10px;
+}
+
+.type-in-field {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.type-in-field:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-left: 4px solid;
+  border-radius: 8px;
+}
+
+.feedback.is-correct {
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  border-color: var(--success);
+}
+
+.feedback.is-wrong {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  border-color: var(--danger);
+}
+
+/* ---------- Auswertung ---------- */
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.summary-score {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.summary h3 {
+  margin-top: 8px;
+  font-size: 1rem;
+}
+
+.mistakes {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.mistakes li + li {
+  margin-top: 4px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
 }
