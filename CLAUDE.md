@@ -1,0 +1,70 @@
+# Wissens-App
+
+Lern- und Quiz-App für Allgemeinwissen: Geografie, Mathematik, Chemie, Physik, Elektrotechnik.
+Ziel ist, ganze Wissensgebiete **vollständig** zu beherrschen (z.B. alle Flaggen, alle Kantone).
+Das Spielprinzip ähnelt Karten-Quiz-Spielen, aber die App hat einen eigenen Namen, ein eigenes
+Design und eigene bzw. offen lizenzierte Grafiken. Nichts von bestehenden Spielen kopieren.
+
+**Zu Beginn jeder Session: [docs/ROADMAP.md](docs/ROADMAP.md) lesen.** Dort stehen der aktuelle Stand
+und der nächste Schritt.
+
+## Wofür die App da ist
+
+| Interesse | Feature |
+|---|---|
+| Wissensdurst | Lernmodus mit kurzer Zusatzinfo nach jeder Antwort |
+| Enzyklopädisches Wissen | Nachschlage-Ansicht pro Sammlung (alle Flaggen, Periodensystem) |
+| Sammelleidenschaft | Fortschritt pro Sammlung («47/47 ✓»), Abzeichen, Leitner-Wiederholung bis alles sitzt |
+| Quizbegeisterung | Zeitmodus, Bestzeiten, Streaks, Speedruns |
+
+## Stack
+
+- React 19 + TypeScript + Vite, Linter: oxlint
+- Fortschritt lokal im Browser (localStorage), kein Server, kein Login
+- Später: PWA (aufs Handy installierbar, offline)
+
+Befehle:
+- `npm run dev`: Entwicklungsserver auf http://localhost:5173 (für Claude: `.claude/launch.json`, Name `wissens-app`)
+- `npm run build`: Typprüfung und Build, muss fehlerfrei laufen
+- `npm run lint`: muss fehlerfrei laufen
+
+## Architektur: eine Quiz-Engine, austauschbare Inhalte
+
+Hauptstädte, Flaggen, Kantone und Elemente funktionieren alle gleich: Eine **Sammlung** von
+Einträgen mit Eigenschaften wird in verschiedenen **Spielmodi** abgefragt.
+
+- `src/core/`: gemeinsame Typen (`types.ts`), Sektoren (`sectors.ts`), später Quiz-Engine und Fortschritt
+- `src/data/<sektor>/<sammlung>.ts`: **eine Datei pro Sammlung.** Eine neue Sammlung braucht keine Änderung an der Engine.
+- `src/modes/`: Spielmodi: Multiple Choice, Eintippen, Auf Karte klicken, Speed (generierte Aufgaben)
+- `src/maps/`: anklickbare SVG-Grafiken. Das sind nicht nur Landkarten, sondern auch Periodensystem, Farbcodes usw.
+- `scripts/`: Import-Skripte, die Sammlungen aus offenen Quellen erzeugen
+
+Die Typen in `src/core/types.ts` sind ein erster Entwurf. Die erste Feature-Session darf sie anpassen,
+danach nur noch bewusst und mit Plan ändern, weil alle Sammlungen darauf aufbauen.
+
+## Regeln
+
+- **Faktendaten nie aus dem Gedächtnis schreiben.** Sammlungen werden per Skript in `scripts/` aus einer
+  Quelle importiert (z.B. Wikidata). Jede Sammlung nennt ihre Quelle im Feld `source`. Falsche Fakten
+  würden falsch auswendig gelernt.
+- Item-IDs sind stabil (z.B. ISO-Codes `CH`, Kantonskürzel `ZH`, Elementsymbole `Fe`). Der Fortschritt
+  hängt daran, deshalb nie umbenennen.
+- Karten und Grafiken nur mit offener Lizenz. Quelle und Lizenz im Abschnitt «Quellen» unten eintragen.
+- UI-Texte auf Deutsch in Schweizer Schreibweise (ss statt ß). Code-Bezeichner und Datenfelder auf Englisch.
+- Klein und fertig statt breit und halb: ein Bereich wird spielbar, bevor der nächste beginnt.
+
+## Arbeitsweise: eine Session pro Feature
+
+1. Zu Beginn [docs/ROADMAP.md](docs/ROADMAP.md) lesen und den nächsten offenen Schritt nehmen (oder den, den der Benutzer nennt).
+2. Grössere Features zuerst planen (Plan-Modus) und den Plan bestätigen lassen.
+3. Nach Änderungen: `npm run build` und `npm run lint` ausführen und die UI im Browser prüfen.
+4. Am Ende: `docs/ROADMAP.md` aktualisieren (erledigt abhaken, Stand und Entscheidungen notieren), dann committen.
+5. Nacheinander arbeiten, solange das Fundament (Engine, Fortschritt, Kartenmodus) entsteht. Parallele
+   Sessions erst für unabhängige Sammlungen.
+
+## Quellen (offene Daten)
+
+- Wikidata Query Service: Länder, Hauptstädte, Elemente. https://query.wikidata.org/ (CC0)
+- Natural Earth: Weltkarte. https://www.naturalearthdata.com/ (Public Domain)
+- swisstopo swissBOUNDARIES3D: Kantonsgrenzen. https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d (offene Daten, Quelle angeben)
+- flag-icons: Flaggen als SVG. https://github.com/lipis/flag-icons (MIT)
