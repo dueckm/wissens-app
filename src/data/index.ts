@@ -1,4 +1,5 @@
 import type { Collection, SectorId } from '../core/types'
+import { elemente } from './chemie/elemente'
 import { hauptstaedteAfrika } from './geografie/hauptstaedte-afrika'
 import { hauptstaedteAsien } from './geografie/hauptstaedte-asien'
 import { hauptstaedteEuropa } from './geografie/hauptstaedte-europa'
@@ -21,6 +22,7 @@ export const COLLECTIONS: Collection[] = [
   hauptstaedteOzeanien,
   hauptstaedteWelt,
   kantone,
+  elemente,
 ]
 
 export function getCollection(id: string): Collection | undefined {

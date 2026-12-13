@@ -1,7 +1,7 @@
 // Quiz-Logik für alle Sammlungen: eine Runde zusammenstellen und Antwortvorschläge erzeugen.
 // Reine Funktionen ohne React, damit jeder Spielmodus sie nutzen kann.
 
-import type { Collection, Item, ModeId } from './types'
+import type { Collection, CollectionMap, Item, ModeId } from './types'
 
 /** Eine Frage innerhalb einer Runde. */
 export interface Question {
@@ -63,11 +63,17 @@ export function shuffle<T>(list: readonly T[]): T[] {
   return result
 }
 
+/** Name des Kartenmodus einer Sammlung: «Karte» oder z.B. «Periodensystem». */
+export function mapTitle(map: CollectionMap | undefined): string {
+  return map?.title ?? 'Karte'
+}
+
 /** Die Fragestellungen, die ein Modus anbietet, mit Beschriftung wie «Land → Hauptstadt». */
 export function questionChoices(collection: Collection, mode: ModeId): { id: string; title: string }[] {
   const label = (field: string) => collection.fieldLabels[field] ?? field
   if (mode === 'map') {
-    return (collection.map?.questions ?? []).map((q) => ({ id: q.id, title: `${label(q.promptField)} → Karte` }))
+    const target = mapTitle(collection.map)
+    return (collection.map?.questions ?? []).map((q) => ({ id: q.id, title: `${label(q.promptField)} → ${target}` }))
   }
   return collection.questions.map((q) => ({
     id: q.id,

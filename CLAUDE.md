@@ -69,7 +69,8 @@ danach nur noch bewusst und mit Plan ändern, weil alle Sammlungen darauf aufbau
 
 ## Quellen (offene Daten)
 
-- Wikidata Query Service: Länder, Hauptstädte, Elemente. https://query.wikidata.org/ (CC0)
+- Wikidata Query Service: Länder, Hauptstädte, Kantone, chemische Elemente samt Periode und Gruppe. https://query.wikidata.org/ (CC0).
+  Das Periodensystem als Grafik ist selbst erzeugt (`scripts/import-elemente.ts`), keine fremde Vorlage.
 - Natural Earth: Weltkarte, Länder 1:10 Mio., Sicht Deutschland (POV DEU) v5.1.2, und Seen 1:10 Mio. (`ne_10m_lakes`) v5.1.2. https://www.naturalearthdata.com/ (Public Domain). Import: `scripts/import-karten.ts`
 - swisstopo swissBOUNDARIES3D Kantonsgrenzen (Ebene `ch.swisstopo.swissboundaries3d-kanton-flaeche.fill`, über https://api3.geo.admin.ch). https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d (offene Daten, Quelle angeben). Import: `scripts/import-karten.ts`
 - BAFU Seen (Auszug VECTOR25 von swisstopo, Ebene `ch.bafu.vec25-seen`, über https://api3.geo.admin.ch): Seen auf der Schweizer Karte (kostenlos, Quelle angeben)

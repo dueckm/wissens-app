@@ -32,6 +32,11 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
   (auch Europa) zeigen Seen ab 5000 km². Die Zoom-Knöpfe liegen jetzt unter der Karte neben dem Hinweis, weil
   sie auf Welt- und Kontinentkarten sonst Länder verdeckten (z.B. Neuseeland, Zypern, Osttimor).
   **Damit ruht die Geografie vorerst; als Nächstes kommen auf Wunsch des Benutzers die Naturwissenschaften.**
+- **2026-12-13:** Chemie: «Chemische Elemente» ist spielbar (alle 118 Elemente aus Wikidata) in allen drei
+  Modi. Multiple Choice und Eintippen: Symbol ↔ Element, Ordnungszahl ↔ Element. Statt einer Karte gibt es ein
+  leeres, anklickbares **Periodensystem** (Modus «Periodensystem»): Element, Symbol oder Ordnungszahl wird
+  gezeigt, man klickt das Feld an. Periodensystem und Sammlung entstehen aus einem Skript
+  (`npm run import:elemente`), Periode und Gruppe jedes Elements kommen aus Wikidata.
 
 ## Nächste Schritte (der Reihe nach)
 
@@ -40,14 +45,36 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - [ ] 2. Fortschritt speichern (localStorage, Leitner-Boxen) und pro Sammlung anzeigen, wie viel man beherrscht
 - [x] 3. Kartenmodus: Europa, Schweizer Kantone, Weltkarte («Hauptstädte der Welt»), alle Kontinente
 - [ ] 4. Mathematik: Kopfrechnen auf Zeit (generierte Aufgaben, Bestzeiten)
-- [ ] 5. Chemie: Periodensystem (Kartenmodus wiederverwenden)
+- [x] 5. Chemie: Periodensystem (Kartenmodus wiederverwenden)
 - [ ] 6. Physik und Elektrotechnik (Einheiten, Konstanten, Schaltzeichen, Farbcodes)
 - [ ] 7. PWA: aufs Handy installierbar, offline spielbar
 
-**Nächster Schritt (Wunsch des Benutzers, 2026-12-12):** Naturwissenschaften beginnen, also Schritt 5
-(Chemie, Periodensystem) oder 6 (Physik und Elektrotechnik); zu Beginn der Session fragen, welcher.
+**Nächster Schritt:** Weiter mit den Naturwissenschaften (Wunsch des Benutzers, 2026-12-12): Schritt 6
+(Physik und Elektrotechnik) oder ein Punkt aus der Wunschliste unten; zu Beginn der Session fragen, welcher.
 Schritt 2 (Fortschritt) bleibt offen.
 - [ ] Optional: GitHub als Backup und GitHub Pages, damit die App online erreichbar ist
+
+## Wunschliste des Benutzers (2026-12-13)
+
+Lose Sammlung des Benutzers, nach Sektoren geordnet. Die Abkürzungen stammen aus seinem Studium:
+ITET = Informationstechnologie und Elektrotechnik, ANAL = Analysis, Linalg = lineare Algebra,
+MatWis = Materialwissenschaft, PSE = Periodensystem der Elemente. «(offen)» heisst: vor dem Umsetzen
+nachfragen, was genau gemeint ist und woher die Daten kommen.
+
+- **Geografie:** Kantone (erledigt), Hauptstädte (erledigt), Flaggen Europa und Welt (Flagge zeigen →
+  Land auf der Karte anklicken), deutsche Bundesländer, Städte Deutschlands (offen: welche), Schweizer
+  Städte genau, als Punkt auf der Karte (offen: welche), russische Oblaste (Föderationssubjekte).
+- **Mathematik:** Kopfrechnen («Quick Maths», Schritt 4), Zweierpotenzen, Quadratzahlen, Dezimalzahlen
+  (offen), Einheitskreis (sin/cos der Standardwinkel), komplexe Zahlen kartesisch ↔ polar,
+  Skalar- und Vektorprodukt, Determinanten (was passiert beim Vertauschen oder Ändern von Zeilen), Rang,
+  Grössenordnungen (offen).
+- **Chemie:** Elementgruppen grob (Alkalimetalle, Halogene …) und «Element tracken» (offen),
+  gängige Moleküle (Name ↔ Formel), Reaktionstypen, funktionelle Gruppen.
+- **Werkstoffe (MatWis):** Fachbegriffe Deutsch ↔ Englisch (offen: welche Wortliste),
+  Spannungs-Dehnungs-Kurven, Phasendiagramme, Werkstoff → Werkstoffklasse.
+- **Physik und Elektrotechnik:** Grösse ↔ Formelzeichen ↔ Einheit, Gesetze aus dem Formelbüchlein
+  (offen: welches), Schaltzeichen, SI-Präfixe, Einheiten umrechnen, Diagramme deuten (offen).
+- **Musik (neuer Sektor):** Noten lesen auf Zeit («Quick Notenlesen»).
 
 ## Ideen für später
 
@@ -67,6 +94,13 @@ Schritt 2 (Fortschritt) bleibt offen.
   Malediven, Vereinigte Staaten …). Lösung z.B. «Angeklickt: Cookinseln»
 - Weltkarte auf dem Handy im Hochformat ist nur ca. 150 px hoch: Hinweis «Handy quer halten» oder eine
   höhere Karte (z.B. ohne Arktis) prüfen
+- Periodensystem: Symbol im Feld zeigen, sobald ein Element gefunden ist; Sammlungen nach Elementgruppen
+  (Alkalimetalle, Edelgase …) mit eingefärbtem Teil des Periodensystems
+- Periodensystem auf dem Handy im Hochformat: Felder nur ca. 18 px gross, ohne Zoom knapp antippbar
+- Elemente eintippen: Gross-/Kleinschreibung beim Symbol zählt heute nicht («co» gilt als richtig, «CO» ist
+  aber Kohlenmonoxid). Hinweis bei falscher Grossschreibung prüfen
+- Elemente eintippen: Nebennamen akzeptieren («Jod», «Wismut», «Kobalt»). Die Wikidata-Aliasse enthalten
+  auch Symbole und alte Schreibweisen, deshalb nur gefiltert
 
 ## Entscheidungen
 
@@ -137,6 +171,19 @@ Schritt 2 (Fortschritt) bleibt offen.
 - Quellenangaben einer Karte: Liste `credits` in `src/maps/index.ts`, angezeigt mit `MapCredits`.
 - Erzeugte Datendateien importieren ihre Typen mit `.ts`-Endung, damit Skripte sie direkt laden können
   (z.B. prüft `import-karten.ts`, ob jedes Land der Sammlung eine Fläche hat).
+- Elemente = Wikidata «chemisches Element» (Q11344) ohne «hypothetisches Element» (Q1299291): genau
+  Ordnungszahl 1 bis 118. ID = Symbol (`Fe`). Name = deutsche Wikidata-Bezeichnung (Iod, Bismut, Caesium).
+  Periode und Gruppe: Das Element ist «Teil von» (P361) einer Periode bzw. Gruppe, deren Nummer als
+  Qualifikator P1545 bei «ist ein» steht. Das Skript bricht ab bei Lücken, doppelten Feldern oder einer
+  f-Zeile, die nicht genau 15 Elemente hat.
+- Periodensystem: 18 Spalten wie in den meisten Schulbüchern. Regel: In einer Periode mit Elementen ohne
+  Gruppe (f-Block) kommen diese und alle Elemente der Gruppe 3 in eine Zeile unter der Tabelle (La–Lu, Ac–Lr);
+  in Gruppe 3 steht dort ein grauer, nicht anklickbarer Platzhalter. Wikidata setzt sowohl La als auch Lu
+  (und Ac, Lr) in Gruppe 3, so muss die App diesen Fachstreit nicht entscheiden. Die Felder sind leer
+  (wie eine stumme Karte). Die Grafik ist eigene Darstellung, erzeugt von `scripts/import-elemente.ts`.
+- Kartenmodus für Nicht-Landkarten: `CollectionMap.title` benennt den Modus («Periodensystem», sonst
+  «Karte»), `MapData.plain` gibt neutralen statt Meer-Hintergrund. Eine Grafik ohne fremde Quelle hat leere
+  `credits`; dann steht nirgends «Karte: …». Meldungen sind neutral («X blinkt», «Wird geladen …»).
 - Typen: `QuestionType.label` ist jetzt die Frage über dem Wert (kein `{prompt}`-Platzhalter mehr, wegen
   Artikeln wie «die Schweiz»). Neu: `Collection.fieldLabels` und `ModeId`. Später: `Collection.mapId`
   wurde zu `Collection.map` (Karten-ID, `labelField`, Kartenfragen), `ModeId` hat `'map'`,

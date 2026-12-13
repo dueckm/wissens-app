@@ -62,7 +62,7 @@ export function ClickableMap({
     return [base, clickable.has(id) && 'is-clickable', state && `has-state is-${state}`].filter(Boolean).join(' ')
   }
 
-  const svgClass = ['clickable-map', onSelect && 'is-interactive', zoom.enabled && 'is-zoomable']
+  const svgClass = ['clickable-map', map.plain && 'is-plain', onSelect && 'is-interactive', zoom.enabled && 'is-zoomable']
     .filter(Boolean)
     .join(' ')
   const zoomedIn = zoom.zoom > 1.01

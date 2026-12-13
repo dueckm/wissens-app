@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "import:elemente": "node scripts/import-elemente.ts",
     "import:hauptstaedte": "node scripts/import-hauptstaedte.ts",
     "import:kantone": "node scripts/import-kantone.ts",
     "import:karten": "node scripts/import-karten.ts"

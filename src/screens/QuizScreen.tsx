@@ -73,7 +73,7 @@ export function QuizScreen({ collection, settings, onExit }: Props) {
     return (
       <section className="quiz is-map">
         {top}
-        <Suspense fallback={<p className="muted">Karte wird geladen …</p>}>
+        <Suspense fallback={<p className="muted">Wird geladen …</p>}>
           <MapMode
             key={index}
             collection={collection}

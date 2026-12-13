@@ -4,6 +4,7 @@ import { questionChoices } from '../core/quiz'
 import type { RoundSettings } from '../core/quiz'
 import { SECTORS } from '../core/sectors'
 import type { Collection, ModeId } from '../core/types'
+import { mapInfo } from '../maps'
 import { MapCredits } from '../maps/MapCredits'
 import { modesFor } from '../modes'
 import { paths } from '../router'
@@ -57,7 +58,7 @@ export function CollectionScreen({ collection }: { collection: Collection }) {
           <a href={collection.source} target="_blank" rel="noreferrer">
             {new URL(collection.source).hostname}
           </a>
-          {collection.map && (
+          {collection.map && mapInfo(collection.map.id).credits.length > 0 && (
             <>
               {' '}
               · Karte: <MapCredits mapId={collection.map.id} />

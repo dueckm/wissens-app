@@ -1,10 +1,10 @@
 import { use, useEffect, useState } from 'react'
-import { MAX_WRONG_CLICKS, mapOutcome } from '../core/quiz'
+import { MAX_WRONG_CLICKS, mapOutcome, mapTitle } from '../core/quiz'
 import type { AnswerResult, Question } from '../core/quiz'
 import type { Collection, CollectionMap } from '../core/types'
 import { ClickableMap } from '../maps/ClickableMap'
 import type { ShapeState } from '../maps/ClickableMap'
-import { loadMap } from '../maps'
+import { loadMap, mapInfo } from '../maps'
 import { MapCredits } from '../maps/MapCredits'
 import type { ViewBox } from '../maps/zoom'
 
@@ -93,7 +93,7 @@ export function MapMode(props: Props) {
     status = `Gefunden, im ${(result?.wrongClicks ?? 0) + 1}. Versuch.`
     statusClass = 'is-retry'
   } else if (outcome === 'missed') {
-    status = `Nicht gefunden. ${question.answer} blinkt auf der Karte.`
+    status = `Nicht gefunden. ${question.answer} blinkt.`
     statusClass = 'is-wrong'
   } else if (lastWrong) {
     const left = MAX_WRONG_CLICKS - wrongIds.length
@@ -123,7 +123,7 @@ export function MapMode(props: Props) {
         states={states}
         pin={pin}
         onSelect={select}
-        label={`Karte: ${label} ${question.prompt}`}
+        label={`${mapTitle(config)}: ${label} ${question.prompt}`}
         view={view}
         onViewChange={onViewChange}
         footer={<MapAttribution mapId={config.id} />}
@@ -143,7 +143,7 @@ export function MapRoundOverview({ collection, answered }: { collection: Collect
         map={map}
         clickable={new Set(collection.items.map((item) => item.id))}
         states={historyStates(answered)}
-        label="Karte mit den Ergebnissen der Runde"
+        label={`${mapTitle(config)} mit den Ergebnissen der Runde`}
         view={view}
         onViewChange={setView}
         footer={
@@ -159,9 +159,16 @@ export function MapRoundOverview({ collection, answered }: { collection: Collect
 }
 
 function MapAttribution({ mapId }: { mapId: string }) {
+  const hasCredits = mapInfo(mapId).credits.length > 0
   return (
     <p className="map-attribution">
-      Zoomen mit Mausrad, zwei Fingern oder + / −, verschieben durch Ziehen. Karte: <MapCredits mapId={mapId} />
+      Zoomen mit Mausrad, zwei Fingern oder + / −, verschieben durch Ziehen.
+      {hasCredits && (
+        <>
+          {' '}
+          Karte: <MapCredits mapId={mapId} />
+        </>
+      )}
     </p>
   )
 }

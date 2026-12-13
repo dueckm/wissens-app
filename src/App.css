@@ -578,6 +578,15 @@
   margin-inline: auto;
 }
 
+/* Keine Landkarte (z.B. Periodensystem): kein Meer, die Felder sind von Anfang an hell. */
+.clickable-map.is-plain {
+  background: var(--surface);
+}
+
+.clickable-map.is-plain .map-shape {
+  stroke-width: 1;
+}
+
 .clickable-map.is-zoomable {
   /* Der Browser soll Wischen und Pinch auf der Karte nicht selbst verwenden (Seite scrollen/zoomen). */
   touch-action: none;

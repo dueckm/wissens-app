@@ -1,3 +1,4 @@
+import { mapTitle } from '../core/quiz'
 import type { Collection, ModeId } from '../core/types'
 
 /** Die Spielmodi in der Reihenfolge, in der sie angeboten werden. */
@@ -7,7 +8,9 @@ export const MODES: { id: ModeId; title: string }[] = [
   { id: 'typing', title: 'Eintippen' },
 ]
 
-/** Modi, die eine Sammlung anbietet: Karte nur, wenn sie eine Karte hat. */
+/** Modi, die eine Sammlung anbietet: Karte nur, wenn sie eine Karte hat (unter deren Namen, z.B. «Periodensystem»). */
 export function modesFor(collection: Collection): { id: ModeId; title: string }[] {
-  return MODES.filter((mode) => mode.id !== 'map' || collection.map)
+  return MODES.filter((mode) => mode.id !== 'map' || collection.map).map((mode) =>
+    mode.id === 'map' ? { ...mode, title: mapTitle(collection.map) } : mode,
+  )
 }

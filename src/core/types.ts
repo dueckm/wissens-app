@@ -48,6 +48,8 @@ export interface Collection {
 export interface CollectionMap {
   /** ID der Karte, z.B. 'europa' (siehe src/maps/index.ts). */
   id: string
+  /** Name des Modus, falls es keine Landkarte ist, z.B. «Periodensystem» (ohne Angabe: «Karte»). */
+  title?: string
   /** Feld, das eine angeklickte Fläche benennt, z.B. 'name' → «Das ist Italien». */
   labelField: string
   questions: MapQuestion[]

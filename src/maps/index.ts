@@ -7,7 +7,7 @@ export interface MapCredit {
 }
 
 interface MapEntry {
-  /** Quellenangaben für die Anzeige (Daten von swisstopo und BAFU verlangen die Nennung). */
+  /** Quellenangaben für die Anzeige (Daten von swisstopo und BAFU verlangen die Nennung). Leer bei eigenen Grafiken. */
   credits: MapCredit[]
   /** Lädt die Kartendaten erst bei Bedarf (eigene Datei im Build, die Startseite bleibt schnell). */
   load: () => Promise<MapData>
@@ -52,6 +52,12 @@ const MAPS: Record<string, MapEntry> = {
   welt: {
     credits: NATURAL_EARTH,
     load: () => import('./welt').then((module) => module.weltMap),
+  },
+  // Eigene Grafik, erzeugt von scripts/import-elemente.ts. Die Stellung der Elemente kommt aus Wikidata
+  // und ist schon bei der Sammlung als Quelle angegeben.
+  periodensystem: {
+    credits: [],
+    load: () => import('./periodensystem').then((module) => module.periodensystemMap),
   },
 }
 

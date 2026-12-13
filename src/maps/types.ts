@@ -18,6 +18,8 @@ export interface MapData {
   height: number
   /** Stärkster Zoom, z.B. für eine Weltkarte mit winzigen Inselstaaten (ohne Angabe: 8-fach). */
   maxZoom?: number
+  /** Keine Landkarte (z.B. Periodensystem): neutraler Hintergrund statt Meer. */
+  plain?: boolean
   /** Herkunft und Lizenz der Kartendaten. */
   source: string
   shapes: MapShape[]
