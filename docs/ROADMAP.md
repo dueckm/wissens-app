@@ -37,6 +37,9 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
   leeres, anklickbares **Periodensystem** (Modus «Periodensystem»): Element, Symbol oder Ordnungszahl wird
   gezeigt, man klickt das Feld an. Periodensystem und Sammlung entstehen aus einem Skript
   (`npm run import:elemente`), Periode und Gruppe jedes Elements kommen aus Wikidata.
+- **2026-12-13:** Elemente einer Elementgruppe zuordnen («Fluor → Halogene»): neue Fragen Element →
+  Elementgruppe und Symbol → Elementgruppe (Multiple Choice und Eintippen), 11 Gruppen «nach Spalten» aus
+  Wikidata. Die Wunschliste des Benutzers ist mit seinen Antworten nachgeführt.
 
 ## Nächste Schritte (der Reihe nach)
 
@@ -49,9 +52,9 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - [ ] 6. Physik und Elektrotechnik (Einheiten, Konstanten, Schaltzeichen, Farbcodes)
 - [ ] 7. PWA: aufs Handy installierbar, offline spielbar
 
-**Nächster Schritt:** Weiter mit den Naturwissenschaften (Wunsch des Benutzers, 2026-12-12): Schritt 6
-(Physik und Elektrotechnik) oder ein Punkt aus der Wunschliste unten; zu Beginn der Session fragen, welcher.
-Schritt 2 (Fortschritt) bleibt offen.
+**Nächster Schritt (Wunsch des Benutzers, 2026-12-13):** zuerst die klaren Punkte fertig machen, als
+Nächstes «Hauptstadt als Punkt auf der Karte anklicken» (eigener Plan). Danach mit dem Benutzer alle Punkte
+der Wunschliste durchgehen, die mit «später» markiert sind. Schritt 2 (Fortschritt) bleibt offen.
 - [ ] Optional: GitHub als Backup und GitHub Pages, damit die App online erreichbar ist
 
 ## Wunschliste des Benutzers (2026-12-13)
@@ -59,21 +62,23 @@ Schritt 2 (Fortschritt) bleibt offen.
 Lose Sammlung des Benutzers, nach Sektoren geordnet. Die Abkürzungen stammen aus seinem Studium:
 ITET = Informationstechnologie und Elektrotechnik, ANAL = Analysis, Linalg = lineare Algebra,
 MatWis = Materialwissenschaft, PSE = Periodensystem der Elemente. «(offen)» heisst: vor dem Umsetzen
-nachfragen, was genau gemeint ist und woher die Daten kommen.
+nachfragen, was genau gemeint ist und woher die Daten kommen. «(später)» heisst: Der Benutzer will das
+nochmals besprechen, wenn die klaren Punkte erledigt sind. Antworten des Benutzers vom 2026-12-13 sind
+eingearbeitet.
 
-- **Geografie:** Kantone (erledigt), Hauptstädte (erledigt), Flaggen Europa und Welt (Flagge zeigen →
-  Land auf der Karte anklicken), deutsche Bundesländer, Städte Deutschlands (offen: welche), Schweizer
-  Städte genau, als Punkt auf der Karte (offen: welche), russische Oblaste (Föderationssubjekte).
-- **Mathematik:** Kopfrechnen («Quick Maths», Schritt 4), Zweierpotenzen, Quadratzahlen, Dezimalzahlen
-  (offen), Einheitskreis (sin/cos der Standardwinkel), komplexe Zahlen kartesisch ↔ polar,
+- **Geografie:** Kantone (erledigt), Hauptstädte (erledigt), **Hauptstadt als Punkt auf der Karte
+  anklicken** (genaue Lage, Koordinaten aus Wikidata P625; als Nächstes), Flaggen Europa und Welt (Flagge
+  zeigen → Land auf der Karte anklicken), deutsche Bundesländer, russische Oblaste (Föderationssubjekte).
+  Gestrichen: Städte Deutschlands und der Schweiz (der Benutzer meinte die Hauptstädte als Punkt).
+- **Mathematik:** Kopfrechnen («Quick Maths», Schritt 4), Zweierpotenzen, Quadratzahlen, Einheitskreis (sin/cos der Standardwinkel), komplexe Zahlen kartesisch ↔ polar,
   Skalar- und Vektorprodukt, Determinanten (was passiert beim Vertauschen oder Ändern von Zeilen), Rang,
-  Grössenordnungen (offen).
-- **Chemie:** Elementgruppen grob (Alkalimetalle, Halogene …) und «Element tracken» (offen),
+  Grössenordnungen (offen). Gestrichen: Dezimalzahlen.
+- **Chemie:** Element tracken (erledigt: im Periodensystem anklicken und einer Elementgruppe zuordnen),
   gängige Moleküle (Name ↔ Formel), Reaktionstypen, funktionelle Gruppen.
-- **Werkstoffe (MatWis):** Fachbegriffe Deutsch ↔ Englisch (offen: welche Wortliste),
-  Spannungs-Dehnungs-Kurven, Phasendiagramme, Werkstoff → Werkstoffklasse.
+- **Werkstoffe (MatWis):** Fachbegriffe Deutsch ↔ Englisch (später), Spannungs-Dehnungs-Kurven (später),
+  Phasendiagramme (später), Werkstoff → Werkstoffklasse.
 - **Physik und Elektrotechnik:** Grösse ↔ Formelzeichen ↔ Einheit, Gesetze aus dem Formelbüchlein
-  (offen: welches), Schaltzeichen, SI-Präfixe, Einheiten umrechnen, Diagramme deuten (offen).
+  (später), Schaltzeichen, SI-Präfixe, Einheiten umrechnen, Diagramme deuten (später).
 - **Musik (neuer Sektor):** Noten lesen auf Zeit («Quick Notenlesen»).
 
 ## Ideen für später
@@ -85,7 +90,6 @@ nachfragen, was genau gemeint ist und woher die Daten kommen.
 - Eintippen: gebräuchliche Nebenformen akzeptieren («Kyjiw» für Kiew, «Chișinău» für Kischinau, «Moldawien»).
   Die Wikidata-Aliasse taugen dafür nicht ungefiltert (enthalten z.B. «Stadtmauer» für San Marino).
 - Auswertung: «Nur die Fehler nochmals üben»
-- Kartenmodus mit Hauptstadt-Punkten (Koordinaten aus Wikidata P625) statt ganzer Länder
 - Zeit und Bestzeit pro Kartenrunde (Speedrun «alle 49 Länder»)
 - Kantone: Kantonswappen (offene Lizenz prüfen), Bezirke oder Gemeinden eines Kantons
 - Eintippen bei «A / B»: nach richtiger Teilantwort auch die andere zeigen («Herisau / Trogen»)
@@ -94,8 +98,8 @@ nachfragen, was genau gemeint ist und woher die Daten kommen.
   Malediven, Vereinigte Staaten …). Lösung z.B. «Angeklickt: Cookinseln»
 - Weltkarte auf dem Handy im Hochformat ist nur ca. 150 px hoch: Hinweis «Handy quer halten» oder eine
   höhere Karte (z.B. ohne Arktis) prüfen
-- Periodensystem: Symbol im Feld zeigen, sobald ein Element gefunden ist; Sammlungen nach Elementgruppen
-  (Alkalimetalle, Edelgase …) mit eingefärbtem Teil des Periodensystems
+- Periodensystem: Symbol im Feld zeigen, sobald ein Element gefunden ist; nach der Runde nach
+  Elementgruppen einfärben
 - Periodensystem auf dem Handy im Hochformat: Felder nur ca. 18 px gross, ohne Zoom knapp antippbar
 - Elemente eintippen: Gross-/Kleinschreibung beim Symbol zählt heute nicht («co» gilt als richtig, «CO» ist
   aber Kohlenmonoxid). Hinweis bei falscher Grossschreibung prüfen
@@ -181,6 +185,13 @@ nachfragen, was genau gemeint ist und woher die Daten kommen.
   in Gruppe 3 steht dort ein grauer, nicht anklickbarer Platzhalter. Wikidata setzt sowohl La als auch Lu
   (und Ac, Lr) in Gruppe 3, so muss die App diesen Fachstreit nicht entscheiden. Die Felder sind leer
   (wie eine stumme Karte). Die Grafik ist eigene Darstellung, erzeugt von `scripts/import-elemente.ts`.
+- Elementgruppen «nach Spalten» (Wahl des Benutzers, statt «nach Art» wie Halbmetalle/Nichtmetalle, wo
+  Wikidata für Po, Nh, Fl, Mc, Lv keine Angabe hat): Alkalimetalle, Erdalkalimetalle, Borgruppe,
+  Kohlenstoffgruppe, Stickstoffgruppe, Chalkogene, Halogene, Edelgase, Übergangsmetalle, Lanthanoide,
+  Actinoide. Regel: die erste Gruppe aus `CATEGORY_ITEMS` (`import-elemente.ts`), von der das Element laut
+  Wikidata «Teil» ist (P361). Nichtmetalle steht zuletzt als Ausweichgruppe, deshalb ist Wasserstoff
+  «Nichtmetalle» (steht in Gruppe 1, ist aber kein Alkalimetall). Namen aus Wikidata. Die umgekehrte Frage
+  (Gruppe → Element) gibt es nicht, weil sie mehrere richtige Antworten hätte.
 - Kartenmodus für Nicht-Landkarten: `CollectionMap.title` benennt den Modus («Periodensystem», sonst
   «Karte»), `MapData.plain` gibt neutralen statt Meer-Hintergrund. Eine Grafik ohne fremde Quelle hat leere
   `credits`; dann steht nirgends «Karte: …». Meldungen sind neutral («X blinkt», «Wird geladen …»).

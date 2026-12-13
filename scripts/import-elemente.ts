@@ -3,10 +3,11 @@
 // Ausführen:  npm run import:elemente
 //
 // Schreibt zwei Dateien, damit Sammlung und Grafik immer zusammenpassen:
-//   src/data/chemie/elemente.ts     Name, Symbol und Ordnungszahl jedes Elements
+//   src/data/chemie/elemente.ts     Name, Symbol, Ordnungszahl und Elementgruppe jedes Elements
 //   src/maps/periodensystem.ts      ein Feld pro Element, an der Stelle seiner Periode und Gruppe
 //
-// Die Fakten (Namen, Symbole, Ordnungszahlen, Perioden, Gruppen) kommen ausschliesslich aus Wikidata.
+// Die Fakten (Namen, Symbole, Ordnungszahlen, Perioden, Gruppen, Elementgruppen) kommen ausschliesslich aus
+// Wikidata.
 // Hier im Skript stehen nur Regeln und das Aussehen der Grafik.
 
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -18,18 +19,45 @@ const ROOT = join(import.meta.dirname, '..')
 const COLLECTION_OUTPUT = join(ROOT, 'src', 'data', 'chemie', 'elemente.ts')
 const MAP_OUTPUT = join(ROOT, 'src', 'maps', 'periodensystem.ts')
 
+/**
+ * Elementgruppen «nach Spalten» (Wahl des Benutzers): Ein Element gehört zur ersten Gruppe dieser Liste, von der
+ * es laut Wikidata «Teil» ist (P361). Die Namen kommen aus Wikidata, die Kommentare dienen nur der Übersicht.
+ * Nichtmetalle steht zuletzt als Ausweichgruppe: Wasserstoff steht in Gruppe 1, ist aber kein Alkalimetall.
+ */
+const CATEGORY_ITEMS = [
+  'Q19557', // Alkalimetalle
+  'Q19563', // Erdalkalimetalle
+  'Q189294', // Borgruppe
+  'Q106693', // Kohlenstoffgruppe
+  'Q106675', // Stickstoffgruppe
+  'Q104567', // Chalkogene
+  'Q19605', // Halogene
+  'Q19609', // Edelgase
+  'Q19588', // Übergangsmetalle
+  'Q19569', // Lanthanoide
+  'Q19577', // Actinoide
+  'Q19600', // Nichtmetalle (Ausweichgruppe)
+]
+const FALLBACK_CATEGORY = 'Q19600'
+
 // Alle chemischen Elemente (Q11344) mit Ordnungszahl (P1086), ausser den nur vorhergesagten
 // («hypothetisches Element», Q1299291). Symbol: P246.
 // Periode und Gruppe: Jedes Element ist «Teil von» (P361) einer Periode (Q101843) und einer Gruppe (Q83306).
 // Deren Nummer steht als Qualifikator «Rang» (P1545) bei «ist ein» (P31), z.B. Eisengruppe → 8.
-const QUERY = `# Wissens-App: chemische Elemente mit Periode und Gruppe
-SELECT ?element ?number ?symbol ?name ?period ?group WHERE {
+// Elementgruppe: «Teil von» einer Gruppe aus CATEGORY_ITEMS, mit deutschem Namen.
+const QUERY = `# Wissens-App: chemische Elemente mit Periode, Gruppe und Elementgruppe
+SELECT ?element ?number ?symbol ?name ?period ?group ?category ?categoryName WHERE {
   ?element wdt:P31 wd:Q11344; wdt:P1086 ?number.
   FILTER NOT EXISTS { ?element wdt:P31 wd:Q1299291. }
   OPTIONAL { ?element wdt:P246 ?symbol. }
   OPTIONAL { ?element rdfs:label ?name. FILTER(LANG(?name) = "de") }
   OPTIONAL { ?element wdt:P361 ?periodItem. ?periodItem p:P31 [ps:P31 wd:Q101843; pq:P1545 ?period]. }
   OPTIONAL { ?element wdt:P361 ?groupItem. ?groupItem p:P31 [ps:P31 wd:Q83306; pq:P1545 ?group]. }
+  OPTIONAL {
+    VALUES ?category { ${CATEGORY_ITEMS.map((qid) => `wd:${qid}`).join(' ')} }
+    ?element wdt:P361 ?category.
+    OPTIONAL { ?category rdfs:label ?categoryName. FILTER(LANG(?categoryName) = "de") }
+  }
 }
 ORDER BY ?number`
 
@@ -54,6 +82,8 @@ interface Entry {
   name?: string
   periods: Set<string>
   groups: Set<string>
+  /** Elementgruppe (QID aus CATEGORY_ITEMS) → deutscher Name (undefined, falls Wikidata keinen hat) */
+  categories: Map<string, string | undefined>
 }
 
 interface Element {
@@ -64,6 +94,10 @@ interface Element {
   period: number
   /** Fehlt bei den Elementen, die Wikidata keiner Gruppe zuordnet (f-Block). */
   group?: number
+  /** Elementgruppe, z.B. «Halogene». */
+  category: string
+  /** true, wenn die Elementgruppe nur über die Ausweichgruppe zustande kam. */
+  fallbackCategory: boolean
 }
 
 interface Cell {
@@ -83,7 +117,14 @@ function groupByItem(bindings: Binding[]): Entry[] {
     const qid = qidOf(row.element!.value)
     let entry = entries.get(qid)
     if (!entry) {
-      entry = { qid, numbers: new Set(), symbols: new Set(), periods: new Set(), groups: new Set() }
+      entry = {
+        qid,
+        numbers: new Set(),
+        symbols: new Set(),
+        periods: new Set(),
+        groups: new Set(),
+        categories: new Map(),
+      }
       entries.set(qid, entry)
     }
     entry.numbers.add(row.number!.value)
@@ -91,6 +132,7 @@ function groupByItem(bindings: Binding[]): Entry[] {
     if (row.name) entry.name = row.name.value
     if (row.period) entry.periods.add(row.period.value)
     if (row.group) entry.groups.add(row.group.value)
+    if (row.category) entry.categories.set(qidOf(row.category.value), row.categoryName?.value)
   }
   return [...entries.values()]
 }
@@ -130,6 +172,16 @@ function validate(entries: Entry[], errors: string[]): Element[] {
       errors.push(`${where}: ungültiges Symbol «${symbol}»`)
       continue
     }
+    const categoryQid = CATEGORY_ITEMS.find((qid) => entry.categories.has(qid))
+    const categoryName = categoryQid && entry.categories.get(categoryQid)
+    if (!categoryQid) {
+      errors.push(`${where}: gehört zu keiner Elementgruppe aus CATEGORY_ITEMS`)
+      continue
+    }
+    if (!categoryName) {
+      errors.push(`${where}: Elementgruppe ${categoryQid} ohne deutschen Namen`)
+      continue
+    }
     elements.push({
       qid: entry.qid,
       number: parsed.number,
@@ -137,6 +189,8 @@ function validate(entries: Entry[], errors: string[]): Element[] {
       name: swiss(entry.name),
       period: parsed.period,
       group: parsed.group,
+      category: swiss(categoryName),
+      fallbackCategory: categoryQid === FALLBACK_CATEGORY,
     })
   }
   return elements.sort((a, b) => a.number - b.number)
@@ -273,7 +327,7 @@ function renderCollection(elements: Element[]): string {
     .map(
       (e) =>
         `    { id: ${literal(e.symbol)}, fields: { name: ${literal(e.name)}, symbol: ${literal(e.symbol)}, ` +
-        `number: ${literal(String(e.number))} } }, // ${e.qid}`,
+        `number: ${literal(String(e.number))}, category: ${literal(e.category)} } }, // ${e.qid}`,
     )
     .join('\n')
 
@@ -290,12 +344,19 @@ export const elemente: Collection = {
   title: 'Chemische Elemente',
   source:
     ${literal(queryLink(QUERY))},
-  fieldLabels: { name: 'Element', symbol: 'Symbol', number: 'Ordnungszahl' },
+  fieldLabels: { name: 'Element', symbol: 'Symbol', number: 'Ordnungszahl', category: 'Elementgruppe' },
   questions: [
     { id: 'symbol-name', label: 'Welches Element hat dieses Symbol?', promptField: 'symbol', answerField: 'name' },
     { id: 'name-symbol', label: 'Wie lautet das Symbol?', promptField: 'name', answerField: 'symbol' },
     { id: 'number-name', label: 'Welches Element hat diese Ordnungszahl?', promptField: 'number', answerField: 'name' },
     { id: 'name-number', label: 'Welche Ordnungszahl hat dieses Element?', promptField: 'name', answerField: 'number' },
+    { id: 'name-category', label: 'Zu welcher Gruppe gehört dieses Element?', promptField: 'name', answerField: 'category' },
+    {
+      id: 'symbol-category',
+      label: 'Zu welcher Gruppe gehört das Element mit diesem Symbol?',
+      promptField: 'symbol',
+      answerField: 'category',
+    },
   ],
   map: {
     id: 'periodensystem',
@@ -322,6 +383,13 @@ async function main(): Promise<void> {
   const elements = validate(entries, errors)
   checkComplete(elements, errors)
   const { cells, columns, rows } = layout(elements, errors, log)
+  for (const [category, group] of groupBy(elements, (e) => e.category)) {
+    log.push(`Elementgruppe ${category}: ${group.length} (${group.map((e) => e.symbol).join(' ')})`)
+  }
+  const fallback = elements.filter((e) => e.fallbackCategory)
+  if (fallback.length > 0) {
+    log.push(`Nur über die Ausweichgruppe eingeteilt: ${fallback.map((e) => `${e.symbol} → ${e.category}`).join(', ')}`)
+  }
 
   if (log.length > 0) {
     console.log('\nHinweise:')
@@ -335,7 +403,10 @@ async function main(): Promise<void> {
   console.log(`\n${elements.length} Elemente geschrieben nach ${COLLECTION_OUTPUT}`)
   console.log(`Periodensystem (${columns} Spalten, ${rows} Perioden) geschrieben nach ${MAP_OUTPUT}`)
   for (const e of elements) {
-    console.log(`  ${String(e.number).padStart(3)} ${e.symbol.padEnd(3)} ${e.name.padEnd(16)} P${e.period} G${e.group ?? '-'}`)
+    console.log(
+      `  ${String(e.number).padStart(3)} ${e.symbol.padEnd(3)} ${e.name.padEnd(16)} P${e.period} ` +
+        `G${String(e.group ?? '-').padEnd(3)} ${e.category}`,
+    )
   }
 }
 
