@@ -31,4 +31,10 @@ export const SECTORS: Sector[] = [
     icon: '⚡',
     description: 'Schaltzeichen, Farbcodes, Grössen',
   },
+  {
+    id: 'musik',
+    title: 'Musik',
+    icon: '🎵',
+    description: 'Noten lesen auf Zeit',
+  },
 ]

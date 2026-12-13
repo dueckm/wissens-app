@@ -11,7 +11,8 @@
     "import:elemente": "node scripts/import-elemente.ts",
     "import:hauptstaedte": "node scripts/import-hauptstaedte.ts",
     "import:kantone": "node scripts/import-kantone.ts",
-    "import:karten": "node scripts/import-karten.ts"
+    "import:karten": "node scripts/import-karten.ts",
+    "import:noten": "node scripts/import-noten.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -24,7 +25,9 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "d3-geo": "^3.1.2",
+    "opentype.js": "^2.0.2",
     "oxlint": "^1.94.0",
+    "tonal": "^6.19.1",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   }

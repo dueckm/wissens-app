@@ -46,6 +46,14 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
   «Hauptstadt → Punkt». Alle Hauptstädte der Karte sind Punkte, man klickt den gesuchten an («Wo liegt diese
   Hauptstadt? Dublin»). Bis zu 3 Versuche, ein Fehlklick nennt die Stadt («Das ist London»), danach blinkt
   der gesuchte Punkt. Die Auswertung zeigt die eingefärbten Punkte. Koordinaten aus Wikidata.
+- **2026-12-13:** Neuer Sektor **Musik** mit dem ersten **Spiel auf Zeit**: «Noten lesen auf Zeit». Eine ganze Note
+  im Violin- oder Bassschlüssel wird gezeigt, man drückt ihren deutschen Namen; 30 Sekunden, richtig +1, falsch −2.
+  Level einfach: Violin c¹–c³, Bass C–c¹, ohne Vorzeichen, Knöpfe c d e f g a h. Level schwierig: Violin e–e³,
+  Bass G₁–g¹, oft mit Vorzeichnung (alle 15 Dur-Vorzeichnungen bis 7 ♯ / 7 ♭), zusätzlich je eine Knopfreihe mit
+  ♭ (ces … b) und ♯ (cis … his). Schlüssel wählbar (Violin, Bass, gemischt). Nach der Runde ein eigener
+  Bildschirm mit Ergebnis, Rangliste aller Versuche (6 Listen: Level × Schlüssel, im Browser gespeichert) und den
+  Fehlern als kleine Notenbilder. Daten und Zeichen erzeugt `npm run import:noten` (LilyPond, tonal, Bravura).
+  Zeitrunde und Rangliste sind allgemein gebaut (`src/core/timed.ts`, `src/games/`), Kopfrechnen kann sie übernehmen.
 
 ## Nächste Schritte (der Reihe nach)
 
@@ -53,7 +61,8 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - [x] 1. Erste Sammlung «Hauptstädte Europas»: Import-Skript aus Wikidata, Spielmodi Multiple Choice und Eintippen
 - [ ] 2. Fortschritt speichern (localStorage, Leitner-Boxen) und pro Sammlung anzeigen, wie viel man beherrscht
 - [x] 3. Kartenmodus: Europa, Schweizer Kantone, Weltkarte («Hauptstädte der Welt»), alle Kontinente
-- [ ] 4. Mathematik: Kopfrechnen auf Zeit (generierte Aufgaben, Bestzeiten)
+- [ ] 4. Mathematik: Kopfrechnen auf Zeit (generierte Aufgaben, Bestzeiten). Zeitrunde und Rangliste gibt es schon
+  (`src/core/timed.ts`, `src/games/`, siehe «Noten lesen auf Zeit»)
 - [x] 5. Chemie: Periodensystem (Kartenmodus wiederverwenden)
 - [ ] 6. Physik und Elektrotechnik (Einheiten, Konstanten, Schaltzeichen, Farbcodes)
 - [ ] 7. PWA: aufs Handy installierbar, offline spielbar
@@ -85,7 +94,7 @@ eingearbeitet.
   Phasendiagramme (später), Werkstoff → Werkstoffklasse.
 - **Physik und Elektrotechnik:** Grösse ↔ Formelzeichen ↔ Einheit, Gesetze aus dem Formelbüchlein
   (später), Schaltzeichen, SI-Präfixe, Einheiten umrechnen, Diagramme deuten (später).
-- **Musik (neuer Sektor):** Noten lesen auf Zeit («Quick Notenlesen»).
+- **Musik (neuer Sektor):** Noten lesen auf Zeit («Quick Notenlesen», erledigt).
 
 ## Ideen für später
 
@@ -113,6 +122,9 @@ eingearbeitet.
   auch Symbole und alte Schreibweisen, deshalb nur gefiltert
 - Kantonshauptorte als Punkte auf der Schweizer Karte (gleicher Punktmodus wie bei den Hauptstädten)
 - Punktmodus: umgekehrte Frage «Welche Stadt ist das?» (Punkt blinkt, Name eintippen oder auswählen)
+- Noten lesen: Tastatur auch für die Reihen mit ♭ und ♯ (heute nur c d e f g a h); Vorzeichen direkt vor der Note
+  (Versetzungszeichen, Auflösungszeichen); weitere Schlüssel (Alt, Tenor); Tonart benennen («Welche Tonart hat
+  diese Vorzeichnung?»)
 
 ## Entscheidungen
 
@@ -223,3 +235,28 @@ eingearbeitet.
   Artikeln wie «die Schweiz»). Neu: `Collection.fieldLabels` und `ModeId`. Später: `Collection.mapId`
   wurde zu `Collection.map` (Karten-ID, `labelField`, Kartenfragen), `ModeId` hat `'map'`,
   `AnswerResult.wrongClicks` zählt Fehlklicks im Kartenmodus.
+- Spiele auf Zeit (`src/games/`, Typ `TimedGame` in `src/core/timed.ts`): keine Sammlung mit festen Einträgen,
+  sondern `newTask` lost jede Aufgabe neu aus. Ein Spiel nennt Dauer, Abzug, Einstellungen (Auswahlknöpfe),
+  Antwortknöpfe in Reihen (mit Tasten) und ein `Prompt`-Bild. Wertung: richtig +1, falsch −Abzug (kann negativ
+  werden), Treffsicherheit = richtig / alle Antworten. Nach einem Fehler steht die Lösung 0.8 s (die Zeit läuft
+  weiter), dann kommt die nächste Aufgabe. Vor der Runde 3-2-1. `src/core/types.ts` bekam nur `SectorId` 'musik'.
+- Ranglisten: im Browser (`localStorage`, Schlüssel `wissens-app.rangliste.<spiel>.<einstellungen>`, z.B.
+  `notenlesen.schwierig.bass`), eine Liste pro Kombination der Einstellungen, alle Versuche (höchstens 500).
+  Reihenfolge: Punkte, bei Gleichstand Treffsicherheit, dann der ältere Versuch. Angezeigt: Top 10 und der eigene
+  Versuch, umschaltbar zwischen den Listen. Spiel-IDs und Einstellungswerte nie umbenennen.
+- Noten lesen, Fakten: nicht aus dem Gedächtnis, sondern `scripts/import-noten.ts` liest LilyPond 2.26.0
+  (deutsche Notennamen, Lage der Schlüssel, Reihenfolge und Höhe der Vorzeichen) und prüft die Vorzeichnungen
+  gegen tonal (Dur-Tonleiter jeder Vorzeichnung). Bricht ab, wenn ein Name fehlt oder doppelt ist oder tonal und
+  LilyPond nicht übereinstimmen. Oktaven in Helmholtz-Schreibweise wie der Benutzer (c1 = c¹ = eingestrichenes c,
+  G1 = G₁ = Kontra-G).
+- Noten lesen, Grafik: Zeichen (Schlüssel, ganze Note, ♯, ♭) aus der Notenschrift Bravura (SIL OFL 1.1), mit
+  opentype.js aus der OTF-Datei gelesen und gegen die Bravura-Masse geprüft. Das Notenbild baut `Staff.tsx` im
+  Browser aus diesen Teilen (kein Einzelbild pro Note). Ganze Note, damit keine Halsrichtung nötig ist. Die Note
+  steht immer an derselben Stelle rechts der breitesten Vorzeichnung, die Bildhöhe ist pro Level fest, damit
+  nichts springt.
+- Noten lesen, Ablauf (Wahl des Benutzers): Vorzeichnungen kommen in Blöcken von 1 bis 5 Noten (je 20 %); jeder
+  neue Block ist zur Hälfte ohne Vorzeichnung, sonst eine der 14 anderen (nie dieselbe zweimal hintereinander).
+  Nie zweimal dasselbe Bild hintereinander. Knöpfe deutsch beschriftet (cis, es, b), die Oktave zählt nicht.
+- Noten lesen, Prüfung: Ein Prüf-Skript im Browser las nur das gezeichnete Bild (Lage von Note, Linien,
+  Schlüssel, Vorzeichen), bestimmte den Namen mit eigenen Regeln und spielte ganze Runden in allen 6
+  Einstellungen: alle Antworten richtig, Hilfslinien und Vorzeichnungen wie üblich gesetzt.

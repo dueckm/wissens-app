@@ -7,6 +7,7 @@ export type Route =
   | { name: 'home' }
   | { name: 'sector'; sectorId: string }
   | { name: 'collection'; collectionId: string }
+  | { name: 'game'; gameId: string }
   | { name: 'notFound' }
 
 /** Adressen für Links, z.B. <a href={paths.sector('geografie')}>. */
@@ -14,6 +15,7 @@ export const paths = {
   home: () => '#/',
   sector: (sectorId: string) => `#/${sectorId}`,
   collection: (collectionId: string) => `#/sammlung/${collectionId}`,
+  game: (gameId: string) => `#/spiel/${gameId}`,
 }
 
 export function parseRoute(hash: string): Route {
@@ -26,6 +28,7 @@ export function parseRoute(hash: string): Route {
   if (parts.length === 0) return { name: 'home' }
   if (parts.length === 1) return { name: 'sector', sectorId: parts[0] }
   if (parts.length === 2 && parts[0] === 'sammlung') return { name: 'collection', collectionId: parts[1] }
+  if (parts.length === 2 && parts[0] === 'spiel') return { name: 'game', gameId: parts[1] }
   return { name: 'notFound' }
 }
 

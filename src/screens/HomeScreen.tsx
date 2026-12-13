@@ -1,8 +1,17 @@
 import { SECTORS } from '../core/sectors'
 import { collectionsBySector } from '../data'
+import { gamesBySector } from '../games'
 import { paths } from '../router'
 
-/** Startseite: alle Sektoren. Sektoren mit Sammlungen sind anklickbar, die anderen «Kommt bald». */
+/** «2 Sammlungen · 1 Spiel» bzw. «Kommt bald». */
+function contentLabel(collections: number, games: number): string {
+  const parts: string[] = []
+  if (collections > 0) parts.push(collections === 1 ? '1 Sammlung' : `${collections} Sammlungen`)
+  if (games > 0) parts.push(games === 1 ? '1 Spiel' : `${games} Spiele`)
+  return parts.length === 0 ? 'Kommt bald' : parts.join(' · ')
+}
+
+/** Startseite: alle Sektoren. Sektoren mit Inhalt sind anklickbar, die anderen «Kommt bald». */
 export function HomeScreen() {
   return (
     <>
@@ -13,7 +22,9 @@ export function HomeScreen() {
 
       <ul className="sector-grid">
         {SECTORS.map((sector) => {
-          const count = collectionsBySector(sector.id).length
+          const collections = collectionsBySector(sector.id).length
+          const games = gamesBySector(sector.id).length
+          const ready = collections + games > 0
           const content = (
             <>
               <span className="sector-icon" aria-hidden="true">
@@ -21,14 +32,12 @@ export function HomeScreen() {
               </span>
               <h2>{sector.title}</h2>
               <p>{sector.description}</p>
-              <span className={count > 0 ? 'badge is-ready' : 'badge'}>
-                {count === 0 ? 'Kommt bald' : count === 1 ? '1 Sammlung' : `${count} Sammlungen`}
-              </span>
+              <span className={ready ? 'badge is-ready' : 'badge'}>{contentLabel(collections, games)}</span>
             </>
           )
           return (
             <li key={sector.id}>
-              {count > 0 ? (
+              {ready ? (
                 <a className="card sector-card is-link" href={paths.sector(sector.id)}>
                   {content}
                 </a>

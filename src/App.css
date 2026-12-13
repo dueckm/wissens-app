@@ -704,3 +704,212 @@
     font-size: 1.05rem;
   }
 }
+
+/* ---------- Spiele auf Zeit (z.B. Noten lesen) ---------- */
+
+.timed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.timed .quiz-top {
+  align-items: baseline;
+}
+
+.timed-clock,
+.timed-score {
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.timed-bar {
+  transition: width 0.1s linear;
+}
+
+.countdown {
+  margin: 48px 0;
+  font-size: 5rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.timed-prompt {
+  display: flex;
+  justify-content: center;
+  padding: 8px;
+  animation: none;
+}
+
+.timed-prompt.is-correct {
+  animation: flash-correct 0.35s ease-out;
+}
+
+.timed-prompt.is-wrong {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+@keyframes flash-correct {
+  from {
+    border-color: var(--success);
+    box-shadow: 0 0 0 2px var(--success);
+  }
+}
+
+.timed-status {
+  min-height: 1.5em;
+  text-align: center;
+}
+
+.timed-status.is-wrong {
+  color: var(--danger);
+}
+
+.answer-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.answer-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.answer-key {
+  min-height: 48px;
+  padding: 0 2px;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.answer-key:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.answer-key:disabled {
+  cursor: default;
+}
+
+.answer-key.is-correct {
+  background: color-mix(in srgb, var(--success) 25%, var(--surface));
+  border-color: var(--success);
+}
+
+.answer-key.is-wrong {
+  background: color-mix(in srgb, var(--danger) 25%, var(--surface));
+  border-color: var(--danger);
+}
+
+/* Notenbild: Linien und Zeichen in Textfarbe, damit es auch im Dunkelmodus gut lesbar ist. */
+.staff {
+  display: block;
+  width: 100%;
+  max-height: 42vh;
+  color: var(--text);
+  fill: currentColor;
+}
+
+.staff line {
+  stroke: currentColor;
+}
+
+.staff.is-small {
+  width: 168px;
+  max-height: none;
+}
+
+/* ---------- Rangliste ---------- */
+
+.leaderboard .option-group legend {
+  font-size: 0.9rem;
+}
+
+.board-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-table th,
+.board-table td {
+  padding: 6px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+}
+
+.board-table th:last-child,
+.board-table td:last-child {
+  text-align: left;
+}
+
+.board-table th {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.board-table tr.is-own td {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.board-gap td {
+  color: var(--muted);
+  text-align: center;
+}
+
+.board-narrow {
+  display: none;
+}
+
+.timed-mistakes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timed-mistakes li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+@media (max-width: 500px) {
+  .answer-key {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .board-wide {
+    display: none;
+  }
+
+  .board-narrow {
+    display: inline;
+  }
+
+  .board-table th,
+  .board-table td {
+    padding: 6px 4px;
+    font-size: 0.85rem;
+  }
+}

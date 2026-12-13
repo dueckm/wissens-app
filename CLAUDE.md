@@ -1,6 +1,6 @@
 # Wissens-App
 
-Lern- und Quiz-App für Allgemeinwissen: Geografie, Mathematik, Chemie, Physik, Elektrotechnik.
+Lern- und Quiz-App für Allgemeinwissen: Geografie, Mathematik, Chemie, Physik, Elektrotechnik, Musik.
 Ziel ist, ganze Wissensgebiete **vollständig** zu beherrschen (z.B. alle Flaggen, alle Kantone).
 Das Spielprinzip ähnelt Karten-Quiz-Spielen, aber die App hat einen eigenen Namen, ein eigenes
 Design und eigene bzw. offen lizenzierte Grafiken. Nichts von bestehenden Spielen kopieren.
@@ -36,10 +36,14 @@ Befehle:
 Hauptstädte, Flaggen, Kantone und Elemente funktionieren alle gleich: Eine **Sammlung** von
 Einträgen mit Eigenschaften wird in verschiedenen **Spielmodi** abgefragt.
 
-- `src/core/`: gemeinsame Typen (`types.ts`), Sektoren (`sectors.ts`), Quiz-Engine (`quiz.ts`, `answer.ts`), später Fortschritt
+- `src/core/`: gemeinsame Typen (`types.ts`), Sektoren (`sectors.ts`), Quiz-Engine (`quiz.ts`, `answer.ts`), Spiele auf Zeit
+  (`timed.ts`) und Ranglisten im Browser (`leaderboard.ts`), später Fortschritt
 - `src/data/<sektor>/<sammlung>.ts`: **eine Datei pro Sammlung**, per Skript erzeugt und in `src/data/index.ts`
   eingetragen. Eine neue Sammlung braucht keine Änderung an der Engine.
-- `src/modes/`: Spielmodi: Multiple Choice, Eintippen, Auf Karte klicken, Speed (generierte Aufgaben)
+- `src/modes/`: Spielmodi für Sammlungen: Multiple Choice, Eintippen, Auf Karte klicken
+- `src/games/`: **Spiele auf Zeit** mit erzeugten Aufgaben statt fester Einträge (z.B. `notenlesen/`), Liste in
+  `index.ts`. Jedes Spiel beschreibt sich mit `defineGame` (`src/core/timed.ts`); Zeitrunde, Wertung und Rangliste
+  (`src/screens/TimedGameScreen.tsx`, `LeaderboardScreen.tsx`) sind für alle gleich. Kopfrechnen kommt auch hierhin.
 - `src/screens/`: Bildschirme (Start, Sektor, Sammlung, Quiz); `src/components/`: wiederverwendbare Bausteine;
   `src/router.ts`: Hash-Routing
 - `src/maps/`: anklickbare SVG-Grafiken (`ClickableMap.tsx`, Daten per Skript erzeugt, Liste in `index.ts`). Das sind
@@ -78,3 +82,10 @@ danach nur noch bewusst und mit Plan ändern, weil alle Sammlungen darauf aufbau
 - swisstopo swissBOUNDARIES3D Kantonsgrenzen (Ebene `ch.swisstopo.swissboundaries3d-kanton-flaeche.fill`, über https://api3.geo.admin.ch). https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d (offene Daten, Quelle angeben). Import: `scripts/import-karten.ts`
 - BAFU Seen (Auszug VECTOR25 von swisstopo, Ebene `ch.bafu.vec25-seen`, über https://api3.geo.admin.ch): Seen auf der Schweizer Karte (kostenlos, Quelle angeben)
 - flag-icons: Flaggen als SVG. https://github.com/lipis/flag-icons (MIT)
+- LilyPond 2.26.0 (Notensatzprogramm, GPL; nur als Faktenquelle gelesen): deutsche Notennamen (`scm/define-note-names.scm`),
+  Lage von Violin- und Bassschlüssel (`scm/parser-clef.scm`), Reihenfolge der Vorzeichen (`ly/engraver-init.ly`) und
+  ihre Höhe in der Vorzeichnung (`scm/define-grobs.scm`). https://gitlab.com/lilypond/lilypond/-/tree/v2.26.0. Import: `scripts/import-noten.ts`
+- tonal (MIT, nur im Import-Skript): Dur-Tonart zu jeder Vorzeichnung und Gegenprüfung der Vorzeichen. https://github.com/tonaljs/tonal
+- Bravura 1.482 (Notenschrift von Steinberg, SIL Open Font License 1.1): Violin- und Bassschlüssel, ganze Note, Kreuz und b
+  als SVG-Pfade, Linienstärken. https://github.com/steinbergmedia/bravura. Zeichennummern aus SMuFL 1.4 (W3C,
+  https://github.com/w3c/smufl). Das Notenbild selbst ist eigene Darstellung (`src/games/notenlesen/Staff.tsx`).

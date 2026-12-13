@@ -1,7 +1,7 @@
 // Gemeinsame Datentypen. Alle Sektoren, Sammlungen und Spielmodi bauen darauf auf.
 // Änderungen nur bewusst und mit Plan: siehe CLAUDE.md.
 
-export type SectorId = 'geografie' | 'mathematik' | 'chemie' | 'physik' | 'elektrotechnik'
+export type SectorId = 'geografie' | 'mathematik' | 'chemie' | 'physik' | 'elektrotechnik' | 'musik'
 
 export interface Sector {
   id: SectorId
