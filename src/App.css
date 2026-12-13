@@ -643,8 +643,26 @@
   pointer-events: none;
 }
 
+/* Linien und Beschriftungen einer Grafik (z.B. Kreis und Achsen des Einheitskreises): nicht anklickbar. */
+.map-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.map-label {
+  fill: var(--muted);
+  font-size: 16px;
+  font-style: italic;
+  pointer-events: none;
+}
+
 .map-shape,
 .map-marker,
+.map-line,
 .map-water {
   /* Grenzlinien bleiben beim Zoomen gleich dünn. */
   vector-effect: non-scaling-stroke;

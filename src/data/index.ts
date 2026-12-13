@@ -8,6 +8,7 @@ import { hauptstaedteOzeanien } from './geografie/hauptstaedte-ozeanien'
 import { hauptstaedteSuedamerika } from './geografie/hauptstaedte-suedamerika'
 import { hauptstaedteWelt } from './geografie/hauptstaedte-welt'
 import { kantone } from './geografie/kantone'
+import { einheitskreis } from './mathematik/einheitskreis'
 
 /**
  * Alle Sammlungen der App.
@@ -22,6 +23,7 @@ export const COLLECTIONS: Collection[] = [
   hauptstaedteOzeanien,
   hauptstaedteWelt,
   kantone,
+  einheitskreis,
   elemente,
 ]
 

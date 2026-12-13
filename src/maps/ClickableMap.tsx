@@ -134,8 +134,8 @@ export function ClickableMap({
         {...zoom.handlers}
       >
         {map.shapes.map((shape) =>
-          shape.water ? (
-            <path key={shape.id} d={shape.d} className="map-water" />
+          shape.water || shape.line ? (
+            <path key={shape.id} d={shape.d} className={shape.water ? 'map-water' : 'map-line'} />
           ) : (
             <path
               key={shape.id}
@@ -150,6 +150,11 @@ export function ClickableMap({
             />
           ),
         )}
+        {map.labels?.map((label) => (
+          <text key={label.text} x={label.at[0]} y={label.at[1]} textAnchor={label.anchor} className="map-label">
+            {label.text}
+          </text>
+        ))}
         {map.shapes
           .filter((shape) => !points && shape.marker && clickable.has(shape.id))
           .map((shape) => (

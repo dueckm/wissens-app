@@ -51,6 +51,11 @@ export interface Collection {
   source: string
   /** Kartenmodus, falls die Item-IDs Flächen einer Karte in src/maps/ sind. */
   map?: CollectionMap
+  /**
+   * Spielmodi, die die Sammlung anbietet (ohne Angabe: alle, die passen). Z.B. ohne Eintippen, wenn die Antworten
+   * schwer einzutippen sind (√3/2).
+   */
+  modes?: ModeId[]
 }
 
 /** Kartenmodus einer Sammlung: welche Karte und welche Fragen. */

@@ -10,6 +10,17 @@ export interface MapShape {
   marker?: [number, number]
   /** See: wird blau gezeichnet, ist nicht anklickbar und lässt Klicks zur Fläche darunter durch. */
   water?: boolean
+  /** Nur Linie ohne Füllung (z.B. Achse oder Kreis einer Grafik): nicht anklickbar, lässt Klicks durch. */
+  line?: boolean
+}
+
+/** Eine Beschriftung der Grafik, z.B. «sin» an der Achse. */
+export interface MapLabel {
+  text: string
+  /** Lage der Grundlinie in Kartenpixeln. */
+  at: [number, number]
+  /** Wo der Text an `at` hängt (ohne Angabe: 'start', Text beginnt dort). */
+  anchor?: 'start' | 'middle' | 'end'
 }
 
 /** Ein anklickbarer Punkt, z.B. eine Hauptstadt, schon in Kartenpixel umgerechnet. */
@@ -31,6 +42,8 @@ export interface MapData {
   /** Herkunft und Lizenz der Kartendaten. */
   source: string
   shapes: MapShape[]
+  /** Beschriftungen, z.B. der Achsen einer Grafik. */
+  labels?: MapLabel[]
   /** Punkte für Punktfragen (siehe `MapQuestion.target`), z.B. die Hauptstädte der Sammlung. */
   points?: MapPoint[]
 }

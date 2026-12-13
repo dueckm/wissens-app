@@ -57,6 +57,12 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - **2026-12-13:** Noten lesen mit der Tastatur (Wunsch des Benutzers, für schnellere Eingabe): 1–7 = c bis h (auch
   Ziffernblock), Q W E R T Z U = ces bis b, A S D F G H J = cis bis his. Die Taste steht klein auf jedem Knopf
   (auf Handy und Tablet ausgeblendet).
+- **2026-12-13:** Neues Thema **Analysis** (Sektor Mathematik), erster Schritt: Sammlung «Einheitskreis: Sinus und
+  Kosinus» mit 10 Winkeln (−90°, −60°, −45°, −30°, 0°, 30°, 45°, 60°, 90°, 180°), je in Grad und Bogenmass. Modus
+  «Einheitskreis»: Winkel (Grad oder Bogenmass) oder Koordinaten (cos, sin) werden gezeigt, man klickt den Punkt
+  auf dem Kreis an (wie «Hauptstadt als Punkt»). Multiple Choice: Grad/Bogenmass → Sinus/Kosinus, Grad ↔ Bogenmass,
+  Koordinaten → Grad/Bogenmass. Kein Eintippen. Die Werte berechnet `npm run import:einheitskreis`. Die ganze
+  Analysis-Wunschliste des Benutzers (12 Punkte) steht in der Wunschliste unten als Ausbauplan.
 
 ## Nächste Schritte (der Reihe nach)
 
@@ -73,6 +79,8 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 **Nächster Schritt (Wunsch des Benutzers, 2026-12-13):** Die klaren Punkte sind fertig. Jetzt mit dem
 Benutzer alle Punkte der Wunschliste durchgehen, die mit «später» markiert sind, und «Grössenordnungen»
 klären. Schritt 2 (Fortschritt) bleibt offen.
+**Analysis (seit 2026-12-13):** Punkt 1 (Einheitskreis) ist fertig. Nächster Punkt der Analysis-Liste: 2. «Funktionen
+und ihre Graphen erkennen» (vorher mit dem Benutzer klären: welche Funktionen, Graph → Name oder Name → Graph).
 - [x] GitHub als Backup und GitHub Pages: https://dueckm.github.io/wissens-app/ (2026-12-13)
 
 ## Wunschliste des Benutzers (2026-12-13)
@@ -88,9 +96,24 @@ eingearbeitet.
   anklicken (erledigt), Flaggen Europa und Welt (Flagge
   zeigen → Land auf der Karte anklicken), deutsche Bundesländer, russische Oblaste (Föderationssubjekte).
   Gestrichen: Städte Deutschlands und der Schweiz (der Benutzer meinte die Hauptstädte als Punkt).
-- **Mathematik:** Kopfrechnen («Quick Maths», Schritt 4), Zweierpotenzen, Quadratzahlen, Einheitskreis (sin/cos der Standardwinkel), komplexe Zahlen kartesisch ↔ polar,
+- **Mathematik:** Kopfrechnen («Quick Maths», Schritt 4), Zweierpotenzen, Quadratzahlen,
   Skalar- und Vektorprodukt, Determinanten (was passiert beim Vertauschen oder Ändern von Zeilen), Rang,
   Grössenordnungen (offen). Gestrichen: Dezimalzahlen.
+  - **Analysis (ANAL, neues grosses Thema, 2026-12-13):** «humble von Anfang an», Schritt für Schritt. Die
+    Reihenfolge ist der Ausbauplan des Benutzers:
+    1. Einheitskreis: Winkel ↔ Sinus ↔ Kosinus. (erledigt 2026-12-13; später denkbar: alle 16 Winkel, Tangens,
+       Spiel auf Zeit)
+    2. Funktionen und ihre Graphen erkennen.
+    3. Verschiebungen und Skalierungen von Graphen erkennen.
+    4. Standardableitungen abrufen.
+    5. Stammfunktionen und Standardintegrale abrufen.
+    6. Integrationsmethode auswählen.
+    7. Standardgrenzwerte erkennen.
+    8. Wachstum von Logarithmen, Potenzen, Exponentialfunktionen und Fakultäten vergleichen.
+    9. Taylorentwicklungen der Standardfunktionen.
+    10. Passenden Konvergenztest für Reihen auswählen.
+    11. Komplexe Zahlen: kartesische Form ↔ Polarform, Betrag und Argument.
+    12. Gerade, ungerade und periodische Funktionen erkennen.
 - **Chemie:** Element tracken (erledigt: im Periodensystem anklicken und einer Elementgruppe zuordnen),
   gängige Moleküle (Name ↔ Formel), Reaktionstypen, funktionelle Gruppen.
 - **Werkstoffe (MatWis):** Fachbegriffe Deutsch ↔ Englisch (später), Spannungs-Dehnungs-Kurven (später),
@@ -267,3 +290,26 @@ eingearbeitet.
   `KeyQ`), nicht das Zeichen. So gilt dieselbe Taste mit jedem Tastaturlayout und mit Shift. Die Schweizer Z-Taste
   heisst dort `KeyY`. Gedrückt halten zählt nur einmal. Noten lesen: Die Tastenreihen entsprechen den Knopfreihen
   (1–7, Q–U, A–J). Die Buchstaben c–h als Tasten gibt es nicht mehr, weil sie mit diesen Reihen kollidieren.
+- Analysis, Reihenfolge: Die Wunschliste des Benutzers (Mathematik → Analysis) ist der Ausbauplan, ein Punkt pro
+  Session, klein und fertig.
+- Einheitskreis, Form (Wahl des Benutzers): nur als Sammlung, kein Spiel auf Zeit. Winkel von −180° (ohne) bis
+  180°: Vielfache von 90° überall, Vielfache von 30° und 45° nur im 1. und 4. Quadranten (−90° bis 90°), damit dort
+  der Schwerpunkt liegt. Der 4. Quadrant heisst −30°, −45°, −60° (nicht 330° usw.). Das ergibt 10 Winkel. Grad und
+  Bogenmass beide. Item-ID = Grad als Text (`-60`, `0`, `180`), nie umbenennen.
+- Einheitskreis, Fakten: keine fremde Quelle, sondern `scripts/import-einheitskreis.ts` berechnet alles: Winkel aus
+  der Regel oben, sin/cos aus `Math.sin`/`Math.cos`, exakter Wert ±√k/2 (k = 4·v² muss ganzzahlig 0–4 sein),
+  Bogenmass als gekürzter Bruch mal π. Ein eigener Parser rechnet jeden angezeigten Text zurück (Abweichung
+  < 1e-12), dazu sin² + cos² = 1 und alle Punkte verschieden. Sonst bricht das Skript ab. `source` der Sammlung ist
+  der Link auf das Skript auf GitHub.
+- Einheitskreis, Schreibweise: echtes Minus, `1/2` statt «½» (passt zu `√2/2`, `√3/2`), Bogenmass `−π/3`, `π`, `0`,
+  Punkte als `(cos, sin)`, z.B. `(√3/2, 1/2)`. Sinus allein → Winkel wird nicht gefragt (mehrdeutig: sin 0° =
+  sin 180°); Koordinaten → Winkel ist eindeutig.
+- Einheitskreis, Modi (Wahl des Benutzers): nur Knöpfe, kein Eintippen (√ ist auf dem Handy mühsam). Dafür neu
+  `Collection.modes` (`src/core/types.ts`): Modi, die eine Sammlung anbietet; ohne Angabe wie bisher alle passenden.
+- Grafiken mit Linien und Text: `MapShape.line` (nur Linie, ohne Füllung, lässt Klicks durch, Farbe `--muted`) und
+  `MapData.labels` (Beschriftung). Erster Einsatz: Kreis, Achsen und «cos»/«sin» beim Einheitskreis. Gedacht auch
+  für spätere Graphen (Analysis Punkt 2 und 3).
+- Einheitskreis, Prüfung: Ein Prüf-Skript im Browser las nur die gezeigte Frage und die gezeichneten Punkte, rechnete
+  den Winkel selbst aus und klickte bzw. wählte die Antwort: alle 3 Kreis- und 8 Multiple-Choice-Richtungen,
+  jeweils alle 10 Winkel richtig und jede Frage mit genau einem passenden Knopf. Auf dem Handy (375 px) liegen die
+  Punkte 30°/45°/60° ca. 33 px auseinander und sind getrennt antippbar.

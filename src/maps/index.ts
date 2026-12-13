@@ -59,6 +59,11 @@ const MAPS: Record<string, MapEntry> = {
     credits: [],
     load: () => import('./periodensystem').then((module) => module.periodensystemMap),
   },
+  // Eigene Grafik, erzeugt von scripts/import-einheitskreis.ts (Werte berechnet, keine fremde Quelle).
+  einheitskreis: {
+    credits: [],
+    load: () => import('./einheitskreis').then((module) => module.einheitskreisMap),
+  },
 }
 
 const loaded = new Map<string, Promise<MapData>>()

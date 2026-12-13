@@ -47,7 +47,8 @@ Einträgen mit Eigenschaften wird in verschiedenen **Spielmodi** abgefragt.
 - `src/screens/`: Bildschirme (Start, Sektor, Sammlung, Quiz); `src/components/`: wiederverwendbare Bausteine;
   `src/router.ts`: Hash-Routing
 - `src/maps/`: anklickbare SVG-Grafiken (`ClickableMap.tsx`, Daten per Skript erzeugt, Liste in `index.ts`). Das sind
-  nicht nur Landkarten, sondern auch Periodensystem, Farbcodes usw.
+  nicht nur Landkarten, sondern auch Periodensystem, Einheitskreis, Farbcodes usw. (Linien und Beschriftungen:
+  `MapShape.line`, `MapData.labels`)
 - `scripts/`: Import-Skripte, die Sammlungen und Karten aus offenen Quellen erzeugen (gemeinsame Wikidata-Hilfen in `scripts/lib/`)
 
 Die Typen in `src/core/types.ts` sind ein erster Entwurf. Die erste Feature-Session darf sie anpassen,
@@ -78,6 +79,10 @@ danach nur noch bewusst und mit Plan ändern, weil alle Sammlungen darauf aufbau
 
 - Wikidata Query Service: Länder, Hauptstädte (samt Koordinaten), Kantone, chemische Elemente samt Periode und Gruppe. https://query.wikidata.org/ (CC0).
   Das Periodensystem als Grafik ist selbst erzeugt (`scripts/import-elemente.ts`), keine fremde Vorlage.
+- Einheitskreis (Mathematik): keine fremde Quelle, berechnet von `scripts/import-einheitskreis.ts`. sin und cos aus
+  `Math.sin`/`Math.cos`; der exakte Wert ±√k/2 wird daraus bestimmt (4·sin² muss ganzzahlig sein), jeder angezeigte
+  Ausdruck («−√3/2», «−π/3») wird mit einem eigenen Parser zurückgerechnet und muss auf 1e-12 stimmen, dazu
+  sin² + cos² = 1. Die Grafik (Kreis, Achsen, Punkte) ist eigene Darstellung.
 - Natural Earth: Weltkarte, Länder 1:10 Mio., Sicht Deutschland (POV DEU) v5.1.2, und Seen 1:10 Mio. (`ne_10m_lakes`) v5.1.2. https://www.naturalearthdata.com/ (Public Domain). Import: `scripts/import-karten.ts`
 - swisstopo swissBOUNDARIES3D Kantonsgrenzen (Ebene `ch.swisstopo.swissboundaries3d-kanton-flaeche.fill`, über https://api3.geo.admin.ch). https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d (offene Daten, Quelle angeben). Import: `scripts/import-karten.ts`
 - BAFU Seen (Auszug VECTOR25 von swisstopo, Ebene `ch.bafu.vec25-seen`, über https://api3.geo.admin.ch): Seen auf der Schweizer Karte (kostenlos, Quelle angeben)
