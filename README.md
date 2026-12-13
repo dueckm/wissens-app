@@ -2,6 +2,8 @@
 
 Lern- und Quiz-App für Allgemeinwissen: Geografie, Mathematik, Chemie, Physik und Elektrotechnik.
 
+**Online:** https://dueckm.github.io/wissens-app/ (wird bei jedem Push auf `main` neu gebaut)
+
 ## Starten
 
 ```

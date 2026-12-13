@@ -21,6 +21,8 @@ und der nächste Schritt.
 
 - React 19 + TypeScript + Vite, Linter: oxlint
 - Fortschritt lokal im Browser (localStorage), kein Server, kein Login
+- Online auf GitHub Pages: https://dueckm.github.io/wissens-app/ (Repository `dueckm/wissens-app`, öffentlich).
+  Jeder Push auf `main` baut und veröffentlicht die App (`.github/workflows/deploy.yml`).
 - Später: PWA (aufs Handy installierbar, offline)
 
 Befehle:
@@ -63,7 +65,8 @@ danach nur noch bewusst und mit Plan ändern, weil alle Sammlungen darauf aufbau
 1. Zu Beginn [docs/ROADMAP.md](docs/ROADMAP.md) lesen und den nächsten offenen Schritt nehmen (oder den, den der Benutzer nennt).
 2. Grössere Features zuerst planen (Plan-Modus) und den Plan bestätigen lassen.
 3. Nach Änderungen: `npm run build` und `npm run lint` ausführen und die UI im Browser prüfen.
-4. Am Ende: `docs/ROADMAP.md` aktualisieren (erledigt abhaken, Stand und Entscheidungen notieren), dann committen.
+4. Am Ende: `docs/ROADMAP.md` aktualisieren (erledigt abhaken, Stand und Entscheidungen notieren), dann committen
+   und pushen. Der Push aktualisiert die Website.
 5. Nacheinander arbeiten, solange das Fundament (Engine, Fortschritt, Kartenmodus) entsteht. Parallele
    Sessions erst für unabhängige Sammlungen.
 

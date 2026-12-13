@@ -55,7 +55,7 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 **Nächster Schritt (Wunsch des Benutzers, 2026-12-13):** zuerst die klaren Punkte fertig machen, als
 Nächstes «Hauptstadt als Punkt auf der Karte anklicken» (eigener Plan). Danach mit dem Benutzer alle Punkte
 der Wunschliste durchgehen, die mit «später» markiert sind. Schritt 2 (Fortschritt) bleibt offen.
-- [ ] Optional: GitHub als Backup und GitHub Pages, damit die App online erreichbar ist
+- [x] GitHub als Backup und GitHub Pages: https://dueckm.github.io/wissens-app/ (2026-12-13)
 
 ## Wunschliste des Benutzers (2026-12-13)
 
