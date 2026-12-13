@@ -24,8 +24,34 @@ function rangeText(level: LevelId, clef: ClefId): string {
   return `${CLEF_TITLES[clef]} ${noteLabel(from)} bis ${noteLabel(to)}`
 }
 
-function row(alteration: Alteration, withKeys: boolean): AnswerButton[] {
-  return NOTE_NAMES[alteration].map((name) => ({ value: name, label: name, key: withKeys ? name : undefined }))
+/**
+ * Tasten (Wunsch des Benutzers): Die Tastenreihen entsprechen den Knopfreihen. Ziffern 1–7 = c bis h (auch auf dem
+ * Ziffernblock), Q W E R T Z U = mit ♭, A S D F G H J = mit ♯. Angegeben ist die Lage der Taste
+ * (KeyboardEvent.code); 'KeyY' ist die Taste, die auf der Schweizer Tastatur Z heisst.
+ */
+const ROW_KEYS: Record<Alteration, { codes: string[][]; labels: string[] }> = {
+  natural: {
+    codes: [1, 2, 3, 4, 5, 6, 7].map((n) => [`Digit${n}`, `Numpad${n}`]),
+    labels: ['1', '2', '3', '4', '5', '6', '7'],
+  },
+  flat: {
+    codes: ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU'].map((code) => [code]),
+    labels: ['Q', 'W', 'E', 'R', 'T', 'Z', 'U'],
+  },
+  sharp: {
+    codes: ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ'].map((code) => [code]),
+    labels: ['A', 'S', 'D', 'F', 'G', 'H', 'J'],
+  },
+}
+
+function row(alteration: Alteration): AnswerButton[] {
+  const { codes, labels } = ROW_KEYS[alteration]
+  return NOTE_NAMES[alteration].map((name, step) => ({
+    value: name,
+    label: name,
+    keys: codes[step],
+    keyLabel: labels[step],
+  }))
 }
 
 export const notenlesen = defineGame<NoteTask>({
@@ -63,8 +89,8 @@ export const notenlesen = defineGame<NoteTask>({
   newTask: (settings, previous) => newNoteTask(settings.level as LevelId, settings.clef as ClefChoice, previous),
   answerRows: (settings) =>
     settings.level === 'einfach'
-      ? [row('natural', true)]
-      : [row('natural', true), row('flat', false), row('sharp', false)],
+      ? [row('natural')]
+      : [row('natural'), row('flat'), row('sharp')],
   isCorrect: (task, value) => value === task.answer,
   solution: (task) => task.answer,
   explain: (task) => (task.keySignature.count > 0 ? `Vorzeichnung von ${task.keySignature.majorKey}` : null),

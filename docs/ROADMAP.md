@@ -54,6 +54,9 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
   Bildschirm mit Ergebnis, Rangliste aller Versuche (6 Listen: Level × Schlüssel, im Browser gespeichert) und den
   Fehlern als kleine Notenbilder. Daten und Zeichen erzeugt `npm run import:noten` (LilyPond, tonal, Bravura).
   Zeitrunde und Rangliste sind allgemein gebaut (`src/core/timed.ts`, `src/games/`), Kopfrechnen kann sie übernehmen.
+- **2026-12-13:** Noten lesen mit der Tastatur (Wunsch des Benutzers, für schnellere Eingabe): 1–7 = c bis h (auch
+  Ziffernblock), Q W E R T Z U = ces bis b, A S D F G H J = cis bis his. Die Taste steht klein auf jedem Knopf
+  (auf Handy und Tablet ausgeblendet).
 
 ## Nächste Schritte (der Reihe nach)
 
@@ -122,7 +125,7 @@ eingearbeitet.
   auch Symbole und alte Schreibweisen, deshalb nur gefiltert
 - Kantonshauptorte als Punkte auf der Schweizer Karte (gleicher Punktmodus wie bei den Hauptstädten)
 - Punktmodus: umgekehrte Frage «Welche Stadt ist das?» (Punkt blinkt, Name eintippen oder auswählen)
-- Noten lesen: Tastatur auch für die Reihen mit ♭ und ♯ (heute nur c d e f g a h); Vorzeichen direkt vor der Note
+- Noten lesen: Vorzeichen direkt vor der Note
   (Versetzungszeichen, Auflösungszeichen); weitere Schlüssel (Alt, Tenor); Tonart benennen («Welche Tonart hat
   diese Vorzeichnung?»)
 
@@ -260,3 +263,7 @@ eingearbeitet.
 - Noten lesen, Prüfung: Ein Prüf-Skript im Browser las nur das gezeichnete Bild (Lage von Note, Linien,
   Schlüssel, Vorzeichen), bestimmte den Namen mit eigenen Regeln und spielte ganze Runden in allen 6
   Einstellungen: alle Antworten richtig, Hilfslinien und Vorzeichnungen wie üblich gesetzt.
+- Tasten bei Spielen auf Zeit: `AnswerButton.keys` nennt die Lage der Taste (`KeyboardEvent.code`, z.B. `Digit1`,
+  `KeyQ`), nicht das Zeichen. So gilt dieselbe Taste mit jedem Tastaturlayout und mit Shift. Die Schweizer Z-Taste
+  heisst dort `KeyY`. Gedrückt halten zählt nur einmal. Noten lesen: Die Tastenreihen entsprechen den Knopfreihen
+  (1–7, Q–U, A–J). Die Buchstaben c–h als Tasten gibt es nicht mehr, weil sie mit diesen Reihen kollidieren.

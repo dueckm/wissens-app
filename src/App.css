@@ -795,6 +795,29 @@
   touch-action: manipulation;
 }
 
+/* Taste klein oben rechts, z.B. «1» oder «Q». */
+.answer-key {
+  position: relative;
+}
+
+.answer-key kbd {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.65rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Geräte ohne Maus (Handy, Tablet): keine Tastenhinweise. */
+@media (hover: none) {
+  .answer-key kbd {
+    display: none;
+  }
+}
+
 .answer-key:hover:not(:disabled) {
   border-color: var(--accent);
 }

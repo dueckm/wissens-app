@@ -20,8 +20,13 @@ export interface AnswerButton {
   /** Wert, der geprüft wird, z.B. 'fis'. */
   value: string
   label: string
-  /** Taste auf der Tastatur, z.B. 'f'. */
-  key?: string
+  /**
+   * Tasten nach ihrer Lage auf der Tastatur (KeyboardEvent.code), z.B. ['Digit1', 'Numpad1']. Die Lage statt des
+   * Zeichens, damit Shift oder ein anderes Tastaturlayout nichts ändert.
+   */
+  keys?: string[]
+  /** Beschriftung der Taste, klein auf dem Knopf, z.B. '1' oder 'Q'. */
+  keyLabel?: string
 }
 
 export interface TimedGame<Task> {

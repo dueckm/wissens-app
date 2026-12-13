@@ -209,11 +209,11 @@ function TimedRound({ game, settings, onFinish, onExit }: RoundProps) {
     [game, settings, task, wrong, over],
   )
 
-  // Tastatur: Buchstaben der Knöpfe (z.B. c d e f g a h).
+  // Tastatur: Jeder Knopf kann Tasten haben (z.B. 1 für c). Gedrückt halten zählt nur einmal.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.ctrlKey || event.metaKey || event.altKey) return
-      const button = rows.flat().find((b) => b.key === event.key.toLowerCase())
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
+      const button = rows.flat().find((b) => b.keys?.includes(event.code))
       if (!button) return
       event.preventDefault()
       answer(button.value)
@@ -277,6 +277,7 @@ function TimedRound({ game, settings, onFinish, onExit }: RoundProps) {
                   onClick={() => answer(button.value)}
                 >
                   {button.label}
+                  {button.keyLabel && <kbd aria-hidden="true">{button.keyLabel}</kbd>}
                 </button>
               )
             })}
