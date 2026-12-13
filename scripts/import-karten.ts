@@ -22,7 +22,7 @@ import { hauptstaedteOzeanien } from '../src/data/geografie/hauptstaedte-ozeanie
 import { hauptstaedteSuedamerika } from '../src/data/geografie/hauptstaedte-suedamerika.ts'
 import { hauptstaedteWelt } from '../src/data/geografie/hauptstaedte-welt.ts'
 import { kantone } from '../src/data/geografie/kantone.ts'
-import { USER_AGENT, reportErrors } from './lib/wikidata.ts'
+import { USER_AGENT, literal, reportErrors } from './lib/wikidata.ts'
 
 // Version fest angeben, damit jeder Lauf dieselben Daten liefert.
 const NE_VERSION = 'v5.1.2'
@@ -105,6 +105,8 @@ interface MapView {
   layers: Layer[]
   /** Stärkster Zoom in der App (ohne Angabe: Standard der App) */
   maxZoom?: number
+  /** Sammlung, deren Punkte (`Item.points`, z.B. Hauptstädte) auf diese Karte kommen. */
+  pointsFrom?: Collection
 }
 
 interface Shape {
@@ -351,13 +353,44 @@ function buildLayer(layer: Layer, view: MapView): Shape[] {
   return shapes.sort((a, b) => a.id.localeCompare(b.id))
 }
 
-function render(view: MapView, height: number, shapes: Shape[]): string {
+interface ProjectedPoint {
+  id: string
+  name: string
+  at: Point
+}
+
+/** Punkte der Sammlung in Kartenpixel umrechnen (gleiche Projektion wie die Flächen), auf 0.01 px gerundet. */
+function projectPoints(view: MapView, height: number, errors: string[]): ProjectedPoint[] {
+  const points: ProjectedPoint[] = []
+  for (const item of view.pointsFrom?.items ?? []) {
+    for (const point of item.points ?? []) {
+      const projected = view.projection(point.lonLat)
+      if (!projected) {
+        errors.push(`Karte ${view.id}: Punkt ${point.name} (${item.id}) lässt sich nicht projizieren`)
+        continue
+      }
+      const [x, y] = projected.map((value) => Math.round(value * 100) / 100)
+      if (x < 0 || x > view.width || y < 0 || y > height) {
+        errors.push(`Karte ${view.id}: Punkt ${point.name} (${item.id}) liegt ausserhalb der Karte`)
+        continue
+      }
+      points.push({ id: item.id, name: point.name, at: [x, y] })
+    }
+  }
+  return points
+}
+
+function render(view: MapView, height: number, shapes: Shape[], points: ProjectedPoint[]): string {
   const today = new Date().toISOString().slice(0, 10)
   const lines = shapes.map((shape) => {
     const marker = shape.marker ? `, marker: [${shape.marker[0]}, ${shape.marker[1]}]` : ''
     const water = shape.water ? ', water: true' : ''
     return `    { id: '${shape.id}'${marker}${water}, d: '${shape.d}' },`
   })
+  const pointLines = points.map(
+    (point) => `    { id: '${point.id}', name: ${literal(point.name)}, at: [${point.at[0]}, ${point.at[1]}] },`,
+  )
+  const pointsBlock = points.length > 0 ? `\n  points: [\n${pointLines.join('\n')}\n  ],` : ''
   return `// Automatisch erzeugt von scripts/import-karten.ts am ${today}.
 // Nicht von Hand ändern: Skript anpassen und mit \`npm run import:karten\` neu erzeugen.
 
@@ -370,7 +403,7 @@ export const ${view.exportName}: MapData = {
   source: '${view.source}',
   shapes: [
 ${lines.join('\n')}
-  ],
+  ],${pointsBlock}
 }
 `
 }
@@ -435,6 +468,7 @@ function continentView({ countries, worldLakes }: Sources, options: ContinentOpt
     bounds: options.bounds,
     source: COUNTRIES_AND_LAKES_SOURCE,
     requiredIds: options.collection.items.map((item) => item.id),
+    pointsFrom: options.collection,
     layers: [
       { features: countries, idOf: countryId },
       { features: worldLakes, idOf: (feature) => `see-${feature.properties.ne_id}`, water: true },
@@ -516,6 +550,7 @@ function buildViews(sources: Sources): MapView[] {
       bounds: WELT_BOUNDS,
       source: COUNTRIES_AND_LAKES_SOURCE,
       requiredIds: hauptstaedteWelt.items.map((item) => item.id),
+      pointsFrom: hauptstaedteWelt,
       layers: [
         { features: countries, idOf: countryId },
         { features: worldLakes, idOf: (feature) => `see-${feature.properties.ne_id}`, water: true },
@@ -558,13 +593,14 @@ async function main(): Promise<void> {
     for (const id of view.requiredIds) {
       if (!ids.has(id)) errors.push(`Karte ${view.id}: keine Fläche für ${id}`)
     }
-    const content = render(view, height, shapes)
+    const points = projectPoints(view, height, errors)
+    const content = render(view, height, shapes, points)
     const markers = shapes.filter((shape) => shape.marker).map((shape) => shape.id)
     outputs.push({
       file: join(MAPS_DIR, `${view.id}.ts`),
       content,
       summary:
-        `${view.id}: ${view.width}×${height} px, ${shapes.length} Flächen, ` +
+        `${view.id}: ${view.width}×${height} px, ${shapes.length} Flächen, ${points.length} Punkte, ` +
         `${Math.round(content.length / 1024)} KB, Klick-Kreise für ${markers.join(', ') || '–'}`,
     })
   }

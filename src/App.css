@@ -513,6 +513,47 @@
   }
 }
 
+/* ---------- Punkte (z.B. Hauptstädte) ---------- */
+
+.map-point {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  /* Treffer werden nach Abstand bestimmt (ClickableMap), nicht über das Element unter der Maus. */
+  pointer-events: none;
+}
+
+.clickable-map .map-point.is-first {
+  fill: var(--success);
+}
+
+.clickable-map .map-point.is-retry {
+  fill: var(--retry);
+}
+
+.clickable-map .map-point.is-missed,
+.clickable-map .map-point.is-wrong {
+  fill: var(--danger);
+}
+
+.clickable-map .map-point.is-reveal {
+  fill: var(--accent);
+}
+
+/* Im Punktmodus sind die Flächen nur Hintergrund: kein Hover, kein Zeiger. */
+.clickable-map.has-points.is-interactive {
+  cursor: crosshair;
+}
+
+.clickable-map.has-points .map-shape {
+  cursor: inherit;
+}
+
+.clickable-map.has-points .map-shape.is-clickable:hover {
+  fill: var(--land-active);
+}
+
 .map-pin {
   pointer-events: none;
 }

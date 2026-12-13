@@ -1,11 +1,12 @@
 import { use, useEffect, useState } from 'react'
 import { MAX_WRONG_CLICKS, mapOutcome, mapTitle } from '../core/quiz'
-import type { AnswerResult, Question } from '../core/quiz'
+import type { AnswerResult, MapTarget, Question } from '../core/quiz'
 import type { Collection, CollectionMap } from '../core/types'
 import { ClickableMap } from '../maps/ClickableMap'
-import type { ShapeState } from '../maps/ClickableMap'
+import type { MapHit, ShapeState } from '../maps/ClickableMap'
 import { loadMap, mapInfo } from '../maps'
 import { MapCredits } from '../maps/MapCredits'
+import type { MapData } from '../maps/types'
 import type { ViewBox } from '../maps/zoom'
 
 /** Eine bereits beantwortete Frage der laufenden Runde. */
@@ -19,6 +20,8 @@ interface Props {
   question: Question
   /** Frage über dem gesuchten Wert, z.B. «Wo liegt dieses Land?». */
   label: string
+  /** Fläche oder Punkt (z.B. Hauptstadt) anklicken. */
+  target: MapTarget
   result: AnswerResult | null
   onAnswer: (result: AnswerResult) => void
   onNext: () => void
@@ -35,22 +38,31 @@ function requireMap(collection: Collection): CollectionMap {
   return collection.map
 }
 
+/** Die Punkte der Karte, falls Punkte gefragt sind (sonst undefined: Flächen anklicken). */
+function targetPoints(map: MapData, target: MapTarget) {
+  if (target !== 'point') return undefined
+  if (!map.points) throw new Error(`Karte «${map.id}» hat keine Punkte`)
+  return map.points
+}
+
 /** Farbe jeder bisher abgefragten Fläche: grün, gelb oder rot. */
 function historyStates(answered: Answered[]): Map<string, ShapeState> {
   return new Map(answered.map(({ question, result }) => [question.item.id, mapOutcome(result)]))
 }
 
-/** Spielmodus Karte: das gesuchte Land anklicken, bis zu drei Versuche. */
+/** Spielmodus Karte: das gesuchte Land (oder die gesuchte Hauptstadt als Punkt) anklicken, bis zu drei Versuche. */
 export function MapMode(props: Props) {
-  const { collection, question, label, result, onAnswer, onNext, isLast, answered, view, onViewChange } = props
+  const { collection, question, label, target, result, onAnswer, onNext, isLast, answered, view, onViewChange } = props
   const config = requireMap(collection)
   const map = use(loadMap(config.id))
-  const [wrongIds, setWrongIds] = useState<string[]>([])
+  const points = targetPoints(map, target)
+  const [wrongHits, setWrongHits] = useState<MapHit[]>([])
   const [pin, setPin] = useState<[number, number] | null>(null)
 
   const clickable = new Set(collection.items.map((item) => item.id))
-  const nameOf = (id: string) =>
-    collection.items.find((item) => item.id === id)?.fields[config.labelField] ?? id
+  // Punkte tragen ihren eigenen Namen («Sucre»), Flächen heissen nach dem Feld labelField («Bolivien»).
+  const nameOf = (hit: MapHit) =>
+    hit.name ?? collection.items.find((item) => item.id === hit.id)?.fields[config.labelField] ?? hit.id
   const outcome = result ? mapOutcome(result) : null
 
   // Gefunden: nach einer kurzen Pause automatisch weiter.
@@ -60,28 +72,29 @@ export function MapMode(props: Props) {
     return () => clearTimeout(timer)
   }, [outcome, onNext])
 
-  function select(id: string, point: [number, number]) {
+  function select(hits: MapHit[], point: [number, number]) {
     if (result) return
     setPin(point)
-    if (id === question.item.id) {
+    // Getroffen, wenn das Gesuchte unter den Treffern ist (bei sich überdeckenden Punkten zählen alle).
+    if (hits.some((hit) => hit.id === question.item.id)) {
       onAnswer({
-        given: wrongIds.length > 0 ? nameOf(wrongIds[0]) : question.answer,
-        correct: wrongIds.length === 0,
+        given: wrongHits.length > 0 ? nameOf(wrongHits[0]) : question.answer,
+        correct: wrongHits.length === 0,
         exact: true,
-        wrongClicks: wrongIds.length,
+        wrongClicks: wrongHits.length,
       })
       return
     }
-    const wrong = [...wrongIds, id]
-    setWrongIds(wrong)
+    const wrong = [...wrongHits, hits[0]]
+    setWrongHits(wrong)
     if (wrong.length >= MAX_WRONG_CLICKS) {
       onAnswer({ given: nameOf(wrong[0]), correct: false, exact: true, wrongClicks: wrong.length })
     }
   }
 
   const states = historyStates(answered)
-  const lastWrong = wrongIds.at(-1)
-  if (lastWrong && (!result || outcome === 'missed')) states.set(lastWrong, 'wrong')
+  const lastWrong = wrongHits.at(-1)
+  if (lastWrong && (!result || outcome === 'missed')) states.set(lastWrong.id, 'wrong')
   if (outcome) states.set(question.item.id, outcome === 'missed' ? 'reveal' : outcome)
 
   let status = ''
@@ -96,7 +109,7 @@ export function MapMode(props: Props) {
     status = `Nicht gefunden. ${question.answer} blinkt.`
     statusClass = 'is-wrong'
   } else if (lastWrong) {
-    const left = MAX_WRONG_CLICKS - wrongIds.length
+    const left = MAX_WRONG_CLICKS - wrongHits.length
     status = `Das ist ${nameOf(lastWrong)}. Noch ${left} ${left === 1 ? 'Versuch' : 'Versuche'}.`
     statusClass = 'is-wrong'
   }
@@ -122,6 +135,7 @@ export function MapMode(props: Props) {
         clickable={clickable}
         states={states}
         pin={pin}
+        points={points}
         onSelect={select}
         label={`${mapTitle(config)}: ${label} ${question.prompt}`}
         view={view}
@@ -132,8 +146,14 @@ export function MapMode(props: Props) {
   )
 }
 
-/** Die ganze Karte am Ende einer Runde, eingefärbt nach den Antworten. */
-export function MapRoundOverview({ collection, answered }: { collection: Collection; answered: Answered[] }) {
+interface OverviewProps {
+  collection: Collection
+  answered: Answered[]
+  target: MapTarget
+}
+
+/** Die ganze Karte am Ende einer Runde, eingefärbt nach den Antworten (Flächen oder Punkte). */
+export function MapRoundOverview({ collection, answered, target }: OverviewProps) {
   const config = requireMap(collection)
   const map = use(loadMap(config.id))
   const [view, setView] = useState<ViewBox | null>(null)
@@ -143,6 +163,7 @@ export function MapRoundOverview({ collection, answered }: { collection: Collect
         map={map}
         clickable={new Set(collection.items.map((item) => item.id))}
         states={historyStates(answered)}
+        points={targetPoints(map, target)}
         label={`${mapTitle(config)} mit den Ergebnissen der Runde`}
         view={view}
         onViewChange={setView}

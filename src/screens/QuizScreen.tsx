@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useState } from 'react'
 import { buildRound, resolveQuestion } from '../core/quiz'
-import type { AnswerResult, Question, RoundSettings } from '../core/quiz'
+import type { AnswerResult, MapTarget, Question, RoundSettings } from '../core/quiz'
 import type { Collection } from '../core/types'
 import type { ViewBox } from '../maps/zoom'
 import { MapMode, MapRoundOverview } from '../modes/MapMode'
@@ -16,7 +16,7 @@ interface Props {
 
 /** Spielt eine Runde: Frage für Frage, mit Rückmeldung, am Ende eine Auswertung. */
 export function QuizScreen({ collection, settings, onExit }: Props) {
-  const { label } = resolveQuestion(collection, settings)
+  const { label, target = 'area' } = resolveQuestion(collection, settings)
   const [questions, setQuestions] = useState(() => buildRound(collection, settings))
   const [results, setResults] = useState<AnswerResult[]>([])
   const [index, setIndex] = useState(0)
@@ -37,6 +37,7 @@ export function QuizScreen({ collection, settings, onExit }: Props) {
       <Summary
         collection={collection}
         showMap={settings.mode === 'map'}
+        mapTarget={target}
         answered={answered}
         onRestart={restart}
         onExit={onExit}
@@ -79,6 +80,7 @@ export function QuizScreen({ collection, settings, onExit }: Props) {
             collection={collection}
             question={question}
             label={label}
+            target={target}
             result={result}
             onAnswer={answer}
             onNext={next}
@@ -135,13 +137,14 @@ export function QuizScreen({ collection, settings, onExit }: Props) {
 interface SummaryProps {
   collection: Collection
   showMap: boolean
+  mapTarget: MapTarget
   answered: { question: Question; result: AnswerResult }[]
   onRestart: () => void
   onExit: () => void
 }
 
 /** Auswertung am Ende der Runde, mit allen Fehlern zum Nachlesen. */
-function Summary({ collection, showMap, answered, onRestart, onExit }: SummaryProps) {
+function Summary({ collection, showMap, mapTarget, answered, onRestart, onExit }: SummaryProps) {
   const correct = answered.filter(({ result }) => result.correct).length
   const mistakes = answered.filter(({ result }) => !result.correct)
 
@@ -154,7 +157,7 @@ function Summary({ collection, showMap, answered, onRestart, onExit }: SummaryPr
 
       {showMap && (
         <Suspense fallback={null}>
-          <MapRoundOverview collection={collection} answered={answered} />
+          <MapRoundOverview collection={collection} answered={answered} target={mapTarget} />
         </Suspense>
       )}
 

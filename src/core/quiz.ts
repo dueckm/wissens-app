@@ -39,7 +39,12 @@ export interface ResolvedQuestion {
   label: string
   promptField: string
   answerField: string
+  /** Nur Kartenmodus: Fläche oder Punkt anklicken. */
+  target?: MapTarget
 }
+
+/** Kartenmodus: Was man anklickt, die Fläche des Eintrags oder einen seiner Punkte. */
+export type MapTarget = 'area' | 'point'
 
 /** Kartenmodus: Nach so vielen Fehlklicks wird das gesuchte Land gezeigt. */
 export const MAX_WRONG_CLICKS = 3
@@ -72,8 +77,12 @@ export function mapTitle(map: CollectionMap | undefined): string {
 export function questionChoices(collection: Collection, mode: ModeId): { id: string; title: string }[] {
   const label = (field: string) => collection.fieldLabels[field] ?? field
   if (mode === 'map') {
+    // Punktfragen heissen «Hauptstadt → Punkt», damit sie sich von «Hauptstadt → Karte» (Land anklicken) abheben.
     const target = mapTitle(collection.map)
-    return (collection.map?.questions ?? []).map((q) => ({ id: q.id, title: `${label(q.promptField)} → ${target}` }))
+    return (collection.map?.questions ?? []).map((q) => ({
+      id: q.id,
+      title: `${label(q.promptField)} → ${q.target === 'point' ? 'Punkt' : target}`,
+    }))
   }
   return collection.questions.map((q) => ({
     id: q.id,
@@ -87,7 +96,14 @@ export function resolveQuestion(collection: Collection, settings: RoundSettings)
     if (!collection.map || !mapQuestion) {
       throw new Error(`Kartenfrage «${settings.questionTypeId}» gibt es in «${collection.id}» nicht`)
     }
-    return { label: mapQuestion.label, promptField: mapQuestion.promptField, answerField: collection.map.labelField }
+    const target = mapQuestion.target ?? 'area'
+    return {
+      label: mapQuestion.label,
+      promptField: mapQuestion.promptField,
+      // Punktfragen zeigen den Ort selbst (z.B. «Bern»); die Antwort ist dann derselbe Name.
+      answerField: target === 'point' ? mapQuestion.promptField : collection.map.labelField,
+      target,
+    }
   }
   const questionType = collection.questions.find((q) => q.id === settings.questionTypeId)
   if (!questionType) {

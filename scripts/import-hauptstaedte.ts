@@ -39,7 +39,7 @@ const CONTINENTS: Record<string, { qids: string[]; label: string }> = {
 // als ausgeschlossen auf. Namen: deutsche Bezeichnung, sonst die mehrsprachige (mul), die Wikidata für alle
 // Sprachen verwendet, wenn sie überall gleich lautet.
 const QUERY = `# Wissens-App: Hauptstädte
-SELECT ?country ?iso ?countryLabel ?isCountry ?continent ?capital ?capitalLabel WHERE {
+SELECT ?country ?iso ?countryLabel ?isCountry ?continent ?capital ?capitalLabel ?coord WHERE {
   ?country wdt:P297 ?iso.
   FILTER NOT EXISTS { ?country wdt:P576 ?dissolved. }
   BIND(EXISTS {
@@ -55,6 +55,7 @@ SELECT ?country ?iso ?countryLabel ?isCountry ?continent ?capital ?capitalLabel 
     OPTIONAL { ?capital rdfs:label ?capitalDe. FILTER(LANG(?capitalDe) = "de") }
     OPTIONAL { ?capital rdfs:label ?capitalMul. FILTER(LANG(?capitalMul) = "mul") }
     BIND(COALESCE(?capitalDe, ?capitalMul) AS ?capitalLabel)
+    OPTIONAL { ?capital wdt:P625 ?coord. }
   }
 }
 ORDER BY ?iso`
@@ -150,14 +151,30 @@ const COLLECTIONS: CollectionConfig[] = [
   },
 ]
 
+/** Mehrere Koordinaten einer Hauptstadt gelten als eine, wenn sie höchstens so weit auseinander liegen. */
+const MAX_COORDINATE_SPREAD_KM = 5
+const EARTH_RADIUS_KM = 6371.0088
+
+interface CapitalEntry {
+  /** Name (undefined, falls Wikidata keinen hat) */
+  name?: string
+  /** Koordinaten als WKT, z.B. «Point(7.4474 46.948)» */
+  coords: Set<string>
+}
+
 interface Entry {
   qid: string
   isos: Set<string>
   name?: string
   isCountry: boolean
   continents: Set<string>
-  /** Hauptstadt-QID → Name (undefined, falls Wikidata keinen hat) */
-  capitals: Map<string, string | undefined>
+  /** Hauptstadt-QID → Name und Koordinaten */
+  capitals: Map<string, CapitalEntry>
+}
+
+interface Point {
+  name: string
+  lonLat: [number, number]
 }
 
 interface Country {
@@ -165,6 +182,8 @@ interface Country {
   iso: string
   name: string
   capital: string
+  /** Lage der Hauptstadt(en), nach Namen sortiert wie `capital` */
+  points: Point[]
   continents: Set<string>
 }
 
@@ -187,9 +206,53 @@ function groupByItem(bindings: Binding[]): Entry[] {
     }
     entry.isos.add(row.iso!.value)
     if (row.continent) entry.continents.add(qidOf(row.continent.value))
-    if (row.capital) entry.capitals.set(qidOf(row.capital.value), row.capitalLabel?.value)
+    if (row.capital) {
+      const capitalQid = qidOf(row.capital.value)
+      const capital = entry.capitals.get(capitalQid) ?? { name: row.capitalLabel?.value, coords: new Set() }
+      if (row.coord) capital.coords.add(row.coord.value)
+      entry.capitals.set(capitalQid, capital)
+    }
   }
   return [...entries.values()]
+}
+
+/** «Point(7.4474 46.948)» → [7.4474, 46.948] (Länge, Breite) */
+function parsePoint(wkt: string): [number, number] | undefined {
+  const match = /^Point\(([-\d.eE]+) ([-\d.eE]+)\)$/.exec(wkt)
+  return match ? [Number(match[1]), Number(match[2])] : undefined
+}
+
+/** Abstand zweier Punkte auf der Erdkugel in km (Haversine). */
+function distanceKm([lon1, lat1]: [number, number], [lon2, lat2]: [number, number]): number {
+  const rad = Math.PI / 180
+  const a =
+    Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lon2 - lon1) * rad) / 2) ** 2
+  return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a))
+}
+
+/**
+ * Lage einer Hauptstadt. Bei mehreren Koordinaten in Wikidata gilt der Mittelwert, aber nur, wenn alle nahe
+ * beieinander liegen (MAX_COORDINATE_SPREAD_KM); sonst ist die Lage unklar und das Skript bricht ab.
+ */
+function capitalPoint(where: string, name: string, coords: Set<string>, errors: string[], log: string[]): Point | undefined {
+  const points = [...coords].map(parsePoint)
+  if (points.length === 0 || points.some((point) => !point)) {
+    errors.push(`${where}: Hauptstadt ${name} ohne gültige Koordinaten (${[...coords].join(', ') || 'keine'})`)
+    return undefined
+  }
+  const valid = points as [number, number][]
+  if (valid.length > 1) {
+    const spread = Math.max(...valid.flatMap((a) => valid.map((b) => distanceKm(a, b))))
+    if (spread > MAX_COORDINATE_SPREAD_KM) {
+      errors.push(`${where}: Hauptstadt ${name} hat ${valid.length} Koordinaten, ${spread.toFixed(1)} km auseinander`)
+      return undefined
+    }
+    log.push(`${name}: ${valid.length} Koordinaten, ${spread.toFixed(1)} km auseinander, Mittelwert verwendet`)
+  }
+  const mean = (index: 0 | 1) => valid.reduce((sum, point) => sum + point[index], 0) / valid.length
+  const round = (value: number) => Math.round(value * 10000) / 10000
+  return { name, lonLat: [round(mean(0)), round(mean(1))] }
 }
 
 function validate(entries: Entry[], errors: string[], log: string[]): Country[] {
@@ -208,11 +271,18 @@ function validate(entries: Entry[], errors: string[], log: string[]): Country[] 
       continue
     }
     const capitals: string[] = []
-    for (const [qid, name] of entry.capitals) {
-      if (name) capitals.push(swiss(name))
-      else errors.push(`${where}: Hauptstadt ${qid} ohne deutschen oder mehrsprachigen Namen`)
+    const points: Point[] = []
+    for (const [qid, capital] of entry.capitals) {
+      if (!capital.name) {
+        errors.push(`${where}: Hauptstadt ${qid} ohne deutschen oder mehrsprachigen Namen`)
+        continue
+      }
+      const name = swiss(capital.name)
+      capitals.push(name)
+      const point = capitalPoint(where, name, capital.coords, errors, log)
+      if (point) points.push(point)
     }
-    if (!entry.name || capitals.length !== entry.capitals.size) continue
+    if (!entry.name || capitals.length !== entry.capitals.size || points.length !== capitals.length) continue
     // Mehrere gleichrangige Hauptstädte: alle gelten (Wikidata liefert mit wdt: nur die mit bestem Rang).
     if (capitals.length > 1) log.push(`${iso}: mehrere gleichrangige Hauptstädte, alle gelten: ${capitals.join(', ')}`)
     countries.push({
@@ -220,6 +290,7 @@ function validate(entries: Entry[], errors: string[], log: string[]): Country[] 
       iso,
       name: swiss(entry.name),
       capital: joinAlternatives(capitals),
+      points: points.sort((a, b) => a.name.localeCompare(b.name, 'de')),
       continents: entry.continents,
     })
   }
@@ -318,7 +389,8 @@ function render(config: CollectionConfig, countries: Country[]): string {
   const items = countries
     .map(
       (c) =>
-        `    { id: ${literal(c.iso)}, fields: { name: ${literal(c.name)}, capital: ${literal(c.capital)} } }, // ${c.qid}`,
+        `    { id: ${literal(c.iso)}, fields: { name: ${literal(c.name)}, capital: ${literal(c.capital)} }, ` +
+        `points: [${c.points.map((p) => `{ name: ${literal(p.name)}, lonLat: [${p.lonLat[0]}, ${p.lonLat[1]}] }`).join(', ')}] }, // ${c.qid}`,
     )
     .join('\n')
 
@@ -356,6 +428,7 @@ export const ${config.exportName}: Collection = {
     questions: [
       { id: 'map-name', label: 'Wo liegt dieses Land?', promptField: 'name' },
       { id: 'map-capital', label: 'In welchem Land liegt diese Hauptstadt?', promptField: 'capital' },
+      { id: 'map-point-capital', label: 'Wo liegt diese Hauptstadt?', promptField: 'capital', target: 'point' },
     ],
   },
   items: [

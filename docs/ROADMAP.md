@@ -40,6 +40,12 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - **2026-12-13:** Elemente einer Elementgruppe zuordnen («Fluor → Halogene»): neue Fragen Element →
   Elementgruppe und Symbol → Elementgruppe (Multiple Choice und Eintippen), 11 Gruppen «nach Spalten» aus
   Wikidata. Die Wunschliste des Benutzers ist mit seinen Antworten nachgeführt.
+- **2026-12-13:** Die App ist online: https://dueckm.github.io/wissens-app/ (GitHub Pages, öffentliches
+  Repository `dueckm/wissens-app`). Jeder Push auf `main` baut und veröffentlicht sie neu.
+- **2026-12-13:** Hauptstadt als Punkt: In allen 7 Hauptstädte-Sammlungen gibt es die Fragerichtung
+  «Hauptstadt → Punkt». Alle Hauptstädte der Karte sind Punkte, man klickt den gesuchten an («Wo liegt diese
+  Hauptstadt? Dublin»). Bis zu 3 Versuche, ein Fehlklick nennt die Stadt («Das ist London»), danach blinkt
+  der gesuchte Punkt. Die Auswertung zeigt die eingefärbten Punkte. Koordinaten aus Wikidata.
 
 ## Nächste Schritte (der Reihe nach)
 
@@ -52,9 +58,9 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 - [ ] 6. Physik und Elektrotechnik (Einheiten, Konstanten, Schaltzeichen, Farbcodes)
 - [ ] 7. PWA: aufs Handy installierbar, offline spielbar
 
-**Nächster Schritt (Wunsch des Benutzers, 2026-12-13):** zuerst die klaren Punkte fertig machen, als
-Nächstes «Hauptstadt als Punkt auf der Karte anklicken» (eigener Plan). Danach mit dem Benutzer alle Punkte
-der Wunschliste durchgehen, die mit «später» markiert sind. Schritt 2 (Fortschritt) bleibt offen.
+**Nächster Schritt (Wunsch des Benutzers, 2026-12-13):** Die klaren Punkte sind fertig. Jetzt mit dem
+Benutzer alle Punkte der Wunschliste durchgehen, die mit «später» markiert sind, und «Grössenordnungen»
+klären. Schritt 2 (Fortschritt) bleibt offen.
 - [x] GitHub als Backup und GitHub Pages: https://dueckm.github.io/wissens-app/ (2026-12-13)
 
 ## Wunschliste des Benutzers (2026-12-13)
@@ -66,8 +72,8 @@ nachfragen, was genau gemeint ist und woher die Daten kommen. «(später)» heis
 nochmals besprechen, wenn die klaren Punkte erledigt sind. Antworten des Benutzers vom 2026-12-13 sind
 eingearbeitet.
 
-- **Geografie:** Kantone (erledigt), Hauptstädte (erledigt), **Hauptstadt als Punkt auf der Karte
-  anklicken** (genaue Lage, Koordinaten aus Wikidata P625; als Nächstes), Flaggen Europa und Welt (Flagge
+- **Geografie:** Kantone (erledigt), Hauptstädte (erledigt), Hauptstadt als Punkt auf der Karte
+  anklicken (erledigt), Flaggen Europa und Welt (Flagge
   zeigen → Land auf der Karte anklicken), deutsche Bundesländer, russische Oblaste (Föderationssubjekte).
   Gestrichen: Städte Deutschlands und der Schweiz (der Benutzer meinte die Hauptstädte als Punkt).
 - **Mathematik:** Kopfrechnen («Quick Maths», Schritt 4), Zweierpotenzen, Quadratzahlen, Einheitskreis (sin/cos der Standardwinkel), komplexe Zahlen kartesisch ↔ polar,
@@ -105,6 +111,8 @@ eingearbeitet.
   aber Kohlenmonoxid). Hinweis bei falscher Grossschreibung prüfen
 - Elemente eintippen: Nebennamen akzeptieren («Jod», «Wismut», «Kobalt»). Die Wikidata-Aliasse enthalten
   auch Symbole und alte Schreibweisen, deshalb nur gefiltert
+- Kantonshauptorte als Punkte auf der Schweizer Karte (gleicher Punktmodus wie bei den Hauptstädten)
+- Punktmodus: umgekehrte Frage «Welche Stadt ist das?» (Punkt blinkt, Name eintippen oder auswählen)
 
 ## Entscheidungen
 
@@ -195,6 +203,22 @@ eingearbeitet.
 - Kartenmodus für Nicht-Landkarten: `CollectionMap.title` benennt den Modus («Periodensystem», sonst
   «Karte»), `MapData.plain` gibt neutralen statt Meer-Hintergrund. Eine Grafik ohne fremde Quelle hat leere
   `credits`; dann steht nirgends «Karte: …». Meldungen sind neutral («X blinkt», «Wird geladen …»).
+- Hauptstadt als Punkt: Koordinaten aus Wikidata (P625 der Hauptstadt). Hat eine Hauptstadt mehrere
+  Koordinaten, gilt der Mittelwert, wenn sie höchstens 5 km auseinander liegen (Amman 2.2 km, Damaskus
+  0 km); sonst bricht `import-hauptstaedte.ts` ab, ebenso bei fehlender Koordinate. `import-karten.ts`
+  rechnet die Punkte mit derselben Projektion wie die Länder in Kartenpixel um (`MapData.points`) und bricht
+  ab, wenn einer ausserhalb der Karte liegt. Die Schweizer Karte hat keine Punkte.
+- Punktmodus, Klick: Nicht das Element unter der Maus zählt, sondern der Abstand. Getroffen sind alle Punkte
+  im Umkreis von 12 Bildschirmpixeln, die höchstens 4 Pixel weiter weg sind als der nächste. Ist der gesuchte
+  dabei, ist es richtig; sonst nennt die Meldung den nächsten. Grund: Manche Hauptstädte liegen fast
+  aufeinander (Rom / Vatikanstadt 3 km, Jerusalem / Ostjerusalem 1 km, Kinshasa / Brazzaville 7 km). Rom und
+  Vatikanstadt liegen auf der Europakarte 0.4 Kartenpixel auseinander, auch bei 8-fachem Zoom nur ca. 2
+  Bildschirmpixel; ein Klick zählt deshalb immer für beide. Ein Klick neben alle Punkte bewirkt nichts.
+  Länder sind im Punktmodus nur Hintergrund (kein Hover, nicht anklickbar). Punkte behalten beim Zoomen
+  ihre Grösse. Bei Ländern mit mehreren Hauptstädten (La Paz / Sucre) zählt jeder ihrer Punkte.
+- Typen für Punkte: `Item.points` (Name und Länge/Breite), `MapQuestion.target` (`'area'` oder `'point'`,
+  ohne Angabe Fläche), `MapData.points` (projizierte Punkte mit Item-ID und Name). Bei Punktfragen ist die
+  Antwort der Ort selbst (`promptField`). `ClickableMap.onSelect` liefert eine Liste von Treffern.
 - Typen: `QuestionType.label` ist jetzt die Frage über dem Wert (kein `{prompt}`-Platzhalter mehr, wegen
   Artikeln wie «die Schweiz»). Neu: `Collection.fieldLabels` und `ModeId`. Später: `Collection.mapId`
   wurde zu `Collection.map` (Karten-ID, `labelField`, Kartenfragen), `ModeId` hat `'map'`,

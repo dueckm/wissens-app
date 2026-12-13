@@ -12,6 +12,14 @@ export interface MapShape {
   water?: boolean
 }
 
+/** Ein anklickbarer Punkt, z.B. eine Hauptstadt, schon in Kartenpixel umgerechnet. */
+export interface MapPoint {
+  /** ID des Eintrags, zu dem der Punkt gehört (z.B. «CH» für Bern). */
+  id: string
+  name: string
+  at: [number, number]
+}
+
 export interface MapData {
   id: string
   width: number
@@ -23,4 +31,6 @@ export interface MapData {
   /** Herkunft und Lizenz der Kartendaten. */
   source: string
   shapes: MapShape[]
+  /** Punkte für Punktfragen (siehe `MapQuestion.target`), z.B. die Hauptstädte der Sammlung. */
+  points?: MapPoint[]
 }

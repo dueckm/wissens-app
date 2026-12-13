@@ -18,6 +18,15 @@ export interface Item {
   fields: Record<string, string>
   /** Optionale Zusatzinfo, die im Lernmodus nach der Antwort erscheint. */
   info?: string
+  /** Orte des Eintrags für Punktfragen, z.B. die Hauptstadt (mehrere bei gleichrangigen Hauptstädten). */
+  points?: ItemPoint[]
+}
+
+/** Ein Ort mit Namen und Lage, z.B. eine Hauptstadt. */
+export interface ItemPoint {
+  name: string
+  /** Geografische Länge und Breite in Grad (WGS84), z.B. [7.4474, 46.948] für Bern. */
+  lonLat: [number, number]
 }
 
 /** Eine Fragestellung innerhalb einer Sammlung, z.B. Land → Hauptstadt. */
@@ -61,6 +70,12 @@ export interface MapQuestion {
   /** z.B. «Wo liegt dieses Land?» */
   label: string
   promptField: string
+  /**
+   * Was man anklickt: die Fläche des Eintrags (Standard) oder einen seiner Punkte (`Item.points`, z.B. die
+   * Hauptstadt). Für Punkte braucht die Karte `MapData.points`, und `promptField` nennt den Ort selbst
+   * (z.B. das Feld mit der Hauptstadt).
+   */
+  target?: 'area' | 'point'
 }
 
 /** Spielmodus: aus vier Vorschlägen wählen, selbst eintippen oder auf der Karte anklicken. */

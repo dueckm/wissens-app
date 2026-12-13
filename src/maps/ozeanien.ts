@@ -1,4 +1,4 @@
-// Automatisch erzeugt von scripts/import-karten.ts am 2026-12-12.
+// Automatisch erzeugt von scripts/import-karten.ts am 2026-12-13.
 // Nicht von Hand ändern: Skript anpassen und mit `npm run import:karten` neu erzeugen.
 
 import type { MapData } from './types'
@@ -47,5 +47,23 @@ export const ozeanienMap: MapData = {
     { id: 'WS', marker: [806.2, 361.9], d: 'M809.1,361.5L808.7,363.8L805.6,363.5L803.2,360.2L807.7,360ZM815.3,366L816.3,366.3L816.5,367.2L813.3,366.9L810.3,364.8L812.7,364.2L815.2,365.3Z' },
     { id: 'see-1159126091', water: true, d: 'M328.2,549.7L326.1,548.6L325,549.8L323.7,549.5L323.6,548.7L321.6,547.4L321.8,546.3L321.1,546.1L320.9,546.9L322.5,549.5L322.5,550.5L320.6,547.8L320.7,548.9L320.1,548.9L320.3,550.2L319.3,550.5L318.3,549.5L317.7,548.1L318.3,547.8L316.6,544.4L317.7,543.9L317.2,542.1L315.7,540L314.9,540.5L314.9,539.3L317,537.9L320.1,538.7L321.8,540.7L322.6,539.6L323.4,539.6L322.6,540.8L324.6,541.6L324.4,542.2L323.8,541.9L323.9,542.5L322.8,541.8L324.5,543.9L323.5,544.1L323.7,545.2L326.8,548.9L328.9,549.2Z' },
     { id: 'see-1159126147', water: true, d: 'M334.5,577L334.5,580.4L332.3,579.2L333.4,579L332.8,573.6L331.7,573.7L331.2,572.8L329.6,572.2L331.4,571.9L329.9,568.4L330.1,566.5L327.4,567.1L327.2,566L324.9,563.6L324.7,562.6L326.4,563.2L327.7,564.5L329,564.5L330.8,565.4L333.3,568.2L334.2,569.7L333.7,570.9L335,571.5L335.9,573.3Z' },
+  ],
+  points: [
+    { id: 'AU', name: 'Canberra', at: [440.89, 598.21] },
+    { id: 'CK', name: 'Avarua', at: [922.06, 460.78] },
+    { id: 'FJ', name: 'Suva', at: [710.17, 403.74] },
+    { id: 'FM', name: 'Palikir', at: [495.5, 137.79] },
+    { id: 'KI', name: 'South Tarawa', at: [656.47, 194.09] },
+    { id: 'MH', name: 'Majuro', at: [639.24, 133.29] },
+    { id: 'NR', name: 'Yaren', at: [590.76, 214.04] },
+    { id: 'NZ', name: 'Wellington', at: [663.5, 649.32] },
+    { id: 'NU', name: 'Alofi', at: [826.53, 422.98] },
+    { id: 'PW', name: 'Ngerulmud', at: [244.5, 153.05] },
+    { id: 'PG', name: 'Port Moresby', at: [383.49, 322.34] },
+    { id: 'SB', name: 'Honiara', at: [517.64, 311.12] },
+    { id: 'WS', name: 'Apia', at: [812.66, 364.49] },
+    { id: 'TO', name: 'Nukuʻalofa', at: [771.83, 440.23] },
+    { id: 'TV', name: 'Funafuti', at: [721.18, 300.71] },
+    { id: 'VU', name: 'Port Vila', at: [606.98, 397.63] },
   ],
 }
