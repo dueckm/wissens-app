@@ -63,6 +63,11 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
   auf dem Kreis an (wie «Hauptstadt als Punkt»). Multiple Choice: Grad/Bogenmass → Sinus/Kosinus, Grad ↔ Bogenmass,
   Koordinaten → Grad/Bogenmass. Kein Eintippen. Die Werte berechnet `npm run import:einheitskreis`. Die ganze
   Analysis-Wunschliste des Benutzers (12 Punkte) steht in der Wunschliste unten als Ausbauplan.
+- **2026-12-13:** Analysis Punkt 2: Spiel auf Zeit **«Graphen erkennen auf Zeit»**. Ein Funktionsgraph mit Raster und
+  Zahlen an den Achsen wird gezeigt, man drückt die Formel: x, x², x³, √x, 1/x, |x| (Tasten 1–6), eˣ, ln x, sin x,
+  cos x, tan x (Tasten Q–T). 30 Sekunden, richtig +1, falsch −2, Rangliste pro Level. Level einfach: immer x von −4
+  bis 4. Level schwierig: zufälliger Massstab (x von −1 bis 1 bis −16 bis 16), man muss die Zahlen lesen. Nach der
+  Runde die Fehler als kleine Graphen. Die Punktzahl heisst jetzt bei 1 «1 Punkt» (auch bei «Noten lesen»).
 
 ## Nächste Schritte (der Reihe nach)
 
@@ -79,8 +84,9 @@ Jede Session liest diese Datei zu Beginn und aktualisiert sie am Ende.
 **Nächster Schritt (Wunsch des Benutzers, 2026-12-13):** Die klaren Punkte sind fertig. Jetzt mit dem
 Benutzer alle Punkte der Wunschliste durchgehen, die mit «später» markiert sind, und «Grössenordnungen»
 klären. Schritt 2 (Fortschritt) bleibt offen.
-**Analysis (seit 2026-12-13):** Punkt 1 (Einheitskreis) ist fertig. Nächster Punkt der Analysis-Liste: 2. «Funktionen
-und ihre Graphen erkennen» (vorher mit dem Benutzer klären: welche Funktionen, Graph → Name oder Name → Graph).
+**Analysis (seit 2026-12-13):** Punkte 1 (Einheitskreis) und 2 (Graphen erkennen) sind fertig. Nächster Punkt der
+Analysis-Liste: 3. «Verschiebungen und Skalierungen von Graphen erkennen» (vorher mit dem Benutzer klären, z.B. f(x − a),
+f(x) + b, a·f(x), f(a·x), Spiegelungen; Graph `src/components/FunctionGraph.tsx` wiederverwenden).
 - [x] GitHub als Backup und GitHub Pages: https://dueckm.github.io/wissens-app/ (2026-12-13)
 
 ## Wunschliste des Benutzers (2026-12-13)
@@ -103,7 +109,8 @@ eingearbeitet.
     Reihenfolge ist der Ausbauplan des Benutzers:
     1. Einheitskreis: Winkel ↔ Sinus ↔ Kosinus. (erledigt 2026-12-13; später denkbar: alle 16 Winkel, Tangens,
        Spiel auf Zeit)
-    2. Funktionen und ihre Graphen erkennen.
+    2. Funktionen und ihre Graphen erkennen. (erledigt 2026-12-13 als Spiel auf Zeit; später denkbar: Arkus- und
+       Hyperbelfunktionen, umgekehrt Formel → Graph)
     3. Verschiebungen und Skalierungen von Graphen erkennen.
     4. Standardableitungen abrufen.
     5. Stammfunktionen und Standardintegrale abrufen.
@@ -313,3 +320,21 @@ eingearbeitet.
   den Winkel selbst aus und klickte bzw. wählte die Antwort: alle 3 Kreis- und 8 Multiple-Choice-Richtungen,
   jeweils alle 10 Winkel richtig und jede Frage mit genau einem passenden Knopf. Auf dem Handy (375 px) liegen die
   Punkte 30°/45°/60° ca. 33 px auseinander und sind getrennt antippbar.
+- Graphen erkennen, Form (Wahl des Benutzers): Spiel auf Zeit (`src/games/graphen/`, ID `graphen`, Ranglisten
+  `graphen.einfach` und `graphen.schwierig`), Knöpfe mit Formel statt Namen, 11 Funktionen (Potenzen, Wurzel,
+  Betrag, eˣ, ln x, sin, cos, tan; ohne Arkus- und Hyperbelfunktionen). Nie zweimal dieselbe Funktion hintereinander.
+- Graphen erkennen, Level (Wahl des Benutzers): Einfach immer x von −4 bis 4; Schwierig zufällig x bis ±1, ±2, ±4,
+  ±8 oder ±16. Immer gleicher Massstab auf beiden Achsen, y = ¾ der Breite, Ursprung in der Mitte. Rasterabstand
+  1, 2 oder 5 mal eine Zehnerpotenz (etwa 8 Linien), Zahlen mit Punkt als Dezimalzeichen (de-CH) und echtem
+  Minus. Die Kurve muss auf mindestens 20 % der Breite sichtbar sein, sonst wird neu gelost (1/x bei ±1 wäre
+  unsichtbar). Bei ±1 sehen sin x und x fast gleich aus; das ist gewollt (Zahlen lesen).
+- Funktionsgraphen berechnen (`src/core/plot.ts`): kein Import-Skript, weil nichts importiert wird; der Browser
+  rechnet mit `Math.*`. 800 Abtaststellen, x = 0 immer dabei. Unterbruch, wo der Wert keine endliche Zahl ist oder
+  zwischen zwei Stellen um mehr als die Bildhöhe springt (Polstelle). Dort sucht eine Halbierung (50 Schritte) den
+  Rand bzw. die Polstelle, damit z.B. ln x nahe 0 aus dem Bild fällt statt mitten im Bild aufzuhören.
+- Spiele auf Zeit: Die Knopfreihen haben so viele Spalten wie die längste Reihe (CSS-Variable `--answer-columns`).
+  Ohne Quellen (`credits: []`) zeigt die Spielseite keine Quellenangabe.
+- Graphen erkennen, Prüfung: Ein Prüf-Skript im Browser las nur das Bild (Zahlen an den Achsen → Massstab, Achsen →
+  Ursprung, Kurvenpfad → Punkte), verglich mit 11 eigenen Formeln und drückte den passenden Knopf: über 1000
+  Aufgaben in beiden Levels, alle 5 Massstäbe, alle richtig. Abweichung der Kurve höchstens 0.005 Pixel, die
+  zweitbeste Formel lag immer mindestens 13 Pixel daneben (eindeutig). Auch die Tasten 1–6 und Q–T geprüft.

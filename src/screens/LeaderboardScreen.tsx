@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { OptionGroup } from '../components/OptionGroup'
 import { loadBoard } from '../core/leaderboard'
 import type { RankedEntry } from '../core/leaderboard'
-import { boardId, formatScore, settingsLabel } from '../core/timed'
+import { boardId, formatPoints, formatScore, settingsLabel } from '../core/timed'
 import type { AnyTimedGame, GameSettings, RoundScore } from '../core/timed'
 
 /** Eine Antwort in einer Runde auf Zeit. */
@@ -55,7 +55,7 @@ export function LeaderboardScreen({ game, initialSettings, round, onRestart, onB
       {round && (
         <>
           <h2>Zeit um!</h2>
-          <p className="summary-score">{formatScore(round.score.score)} Punkte</p>
+          <p className="summary-score">{formatPoints(round.score.score)}</p>
           <p>
             {round.score.correct} richtig · {round.score.wrong} falsch · Treffsicherheit {percent(round.score.accuracy)}
             {own && (

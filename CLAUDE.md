@@ -44,6 +44,8 @@ Einträgen mit Eigenschaften wird in verschiedenen **Spielmodi** abgefragt.
 - `src/games/`: **Spiele auf Zeit** mit erzeugten Aufgaben statt fester Einträge (z.B. `notenlesen/`), Liste in
   `index.ts`. Jedes Spiel beschreibt sich mit `defineGame` (`src/core/timed.ts`); Zeitrunde, Wertung und Rangliste
   (`src/screens/TimedGameScreen.tsx`, `LeaderboardScreen.tsx`) sind für alle gleich. Kopfrechnen kommt auch hierhin.
+  Funktionsgraphen: Kurve berechnen mit `src/core/plot.ts`, zeichnen mit `src/components/FunctionGraph.tsx`
+  (Beispiel `src/games/graphen/`).
 - `src/screens/`: Bildschirme (Start, Sektor, Sammlung, Quiz); `src/components/`: wiederverwendbare Bausteine;
   `src/router.ts`: Hash-Routing
 - `src/maps/`: anklickbare SVG-Grafiken (`ClickableMap.tsx`, Daten per Skript erzeugt, Liste in `index.ts`). Das sind
@@ -83,6 +85,9 @@ danach nur noch bewusst und mit Plan ändern, weil alle Sammlungen darauf aufbau
   `Math.sin`/`Math.cos`; der exakte Wert ±√k/2 wird daraus bestimmt (4·sin² muss ganzzahlig sein), jeder angezeigte
   Ausdruck («−√3/2», «−π/3») wird mit einem eigenen Parser zurückgerechnet und muss auf 1e-12 stimmen, dazu
   sin² + cos² = 1. Die Grafik (Kreis, Achsen, Punkte) ist eigene Darstellung.
+- Funktionsgraphen («Graphen erkennen auf Zeit»): keine fremde Quelle. Jeder Graph wird im Browser aus der
+  Rechenvorschrift berechnet (`Math.log`, `Math.sqrt`, `Math.tan` …, `src/core/plot.ts`); Darstellung eigene
+  (`src/components/FunctionGraph.tsx`).
 - Natural Earth: Weltkarte, Länder 1:10 Mio., Sicht Deutschland (POV DEU) v5.1.2, und Seen 1:10 Mio. (`ne_10m_lakes`) v5.1.2. https://www.naturalearthdata.com/ (Public Domain). Import: `scripts/import-karten.ts`
 - swisstopo swissBOUNDARIES3D Kantonsgrenzen (Ebene `ch.swisstopo.swissboundaries3d-kanton-flaeche.fill`, über https://api3.geo.admin.ch). https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d (offene Daten, Quelle angeben). Import: `scripts/import-karten.ts`
 - BAFU Seen (Auszug VECTOR25 von swisstopo, Ebene `ch.bafu.vec25-seen`, über https://api3.geo.admin.ch): Seen auf der Schweizer Karte (kostenlos, Quelle angeben)

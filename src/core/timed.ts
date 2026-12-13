@@ -100,3 +100,8 @@ export function scoreRound(correct: number, wrong: number, penalty: number): Rou
 export function formatScore(score: number): string {
   return score < 0 ? `−${-score}` : String(score)
 }
+
+/** Punktzahl mit Wort, z.B. «1 Punkt», «−2 Punkte». */
+export function formatPoints(score: number): string {
+  return `${formatScore(score)} ${Math.abs(score) === 1 ? 'Punkt' : 'Punkte'}`
+}

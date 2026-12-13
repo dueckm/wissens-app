@@ -11,7 +11,7 @@ export const SECTORS: Sector[] = [
     id: 'mathematik',
     title: 'Mathematik',
     icon: '➗',
-    description: 'Analysis: Einheitskreis (Sinus, Kosinus)',
+    description: 'Analysis: Einheitskreis, Graphen erkennen',
   },
   {
     id: 'chemie',

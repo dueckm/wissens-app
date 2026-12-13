@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { OptionGroup } from '../components/OptionGroup'
 import { addToBoard, loadBoard } from '../core/leaderboard'
 import { SECTORS } from '../core/sectors'
-import { boardId, defaultSettings, formatScore, scoreRound } from '../core/timed'
+import { boardId, defaultSettings, formatPoints, scoreRound } from '../core/timed'
 import type { AnyTimedGame, GameSettings } from '../core/timed'
 import { paths } from '../router'
 import { LeaderboardScreen } from './LeaderboardScreen'
@@ -78,7 +79,8 @@ export function TimedGameScreen({ game }: { game: AnyTimedGame }) {
       <header className="page-header">
         <h1>{game.title}</h1>
         <p>
-          {game.seconds} Sekunden · richtig +1, falsch −{game.penalty} ·{' '}
+          {game.seconds} Sekunden · richtig +1, falsch −{game.penalty}
+          {game.credits.length > 0 && ' · '}
           {game.credits.map((credit, i) => (
             <span key={credit.url}>
               {i > 0 && ', '}
@@ -113,7 +115,7 @@ export function TimedGameScreen({ game }: { game: AnyTimedGame }) {
             <span className="muted">Noch keine Versuche mit diesen Einstellungen.</span>
           ) : (
             <>
-              Bestwert: <strong>{formatScore(best[0].score)} Punkte</strong>{' '}
+              Bestwert: <strong>{formatPoints(best[0].score)}</strong>{' '}
               <span className="muted">({best.length === 1 ? '1 Versuch' : `${best.length} Versuche`})</span>
             </>
           )}
@@ -177,6 +179,7 @@ function TimedRound({ game, settings, onFinish, onExit }: RoundProps) {
   const over = remaining <= 0
   // Nur einmal pro Runde berechnen: Die Uhr zeichnet zehnmal pro Sekunde neu.
   const rows = useMemo(() => game.answerRows(settings), [game, settings])
+  const columns = Math.max(...rows.map((row) => row.length))
 
   // Uhr: zehnmal pro Sekunde neu zeichnen.
   useEffect(() => {
@@ -233,7 +236,7 @@ function TimedRound({ game, settings, onFinish, onExit }: RoundProps) {
     <section className="timed">
       <div className="quiz-top">
         <span className="timed-clock">⏱ {Math.ceil(remaining / 1000)} s</span>
-        <span className="timed-score">{formatScore(score)} Punkte</span>
+        <span className="timed-score">{formatPoints(score)}</span>
         <button type="button" className="link-button" onClick={onExit}>
           Abbrechen
         </button>
@@ -261,7 +264,8 @@ function TimedRound({ game, settings, onFinish, onExit }: RoundProps) {
         )}
       </p>
 
-      <div className="answer-rows">
+      {/* So viele Spalten wie die längste Reihe: Alle Knöpfe sind gleich breit. */}
+      <div className="answer-rows" style={{ '--answer-columns': columns } as CSSProperties}>
         {rows.map((row, i) => (
           <div key={i} className="answer-row">
             {row.map((button) => {
